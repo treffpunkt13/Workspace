@@ -1,0 +1,2324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Faith Empire - Ain's Workspace</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'Inter', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+        }
+        h1, h2, h3, .font-display {
+            font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+        }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        .fade-in { animation: fadeIn 0.2s ease-out; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Clean Print CSS for Quotation & Size Chart PDF */
+        @media print {
+            body * { visibility: hidden; }
+            #printableArea, #printableArea * { visibility: visible; }
+            #printableArea {
+                position: fixed;
+                left: 0;
+                top: 0;
+                width: 100%;
+                background: white !important;
+                padding: 24px !important;
+                display: block !important;
+            }
+            .no-print { display: none !important; }
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased overflow-x-hidden pb-16 lg:pb-0">
+
+    <!-- ================= MOBILE SIDEBAR BACKDROP ================= -->
+    <div id="mobileSidebarBackdrop" onclick="toggleMobileSidebar(false)" class="fixed inset-0 z-40 bg-slate-900/60 backdrop-blur-xs hidden lg:hidden"></div>
+
+    <!-- ================= MAIN LAYOUT ================= -->
+    <div class="flex min-h-screen w-full">
+
+        <!-- LEFT SIDEBAR -->
+        <aside id="mainSidebar" class="fixed lg:sticky top-0 left-0 z-50 flex flex-col w-64 bg-slate-900 text-slate-200 h-screen shrink-0 border-r border-slate-800 transform -translate-x-full lg:translate-x-0 transition-transform duration-200">
+            <!-- Brand Header -->
+            <div class="p-5 border-b border-slate-800">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-emerald-700 flex items-center justify-center text-white shadow-md shrink-0 ring-2 ring-amber-400/40">
+                            <i data-lucide="crown" class="w-5 h-5"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <h1 class="font-display font-extrabold text-white text-base tracking-tight truncate">Faith Empire</h1>
+                            <div class="flex items-center gap-1.5 mt-0.5">
+                                <span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-bold">Ain's Workspace</span>
+                            </div>
+                        </div>
+                    </div>
+                    <button onclick="toggleMobileSidebar(false)" class="lg:hidden text-slate-400 hover:text-white p-1">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+                <div class="mt-3 flex items-center justify-between text-[10px] font-semibold text-amber-400/90 bg-slate-800/80 px-2.5 py-1.5 rounded-lg border border-slate-700/70">
+                    <span>Apparel & Printing</span>
+                    <span class="px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-300">Workspace</span>
+                </div>
+            </div>
+
+            <!-- 6 Navigation Items -->
+            <nav class="flex-1 p-3 space-y-1 overflow-y-auto">
+                <button onclick="switchTab('overview')" data-tab="overview" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition">
+                    <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0"></i>
+                    <span class="flex-1 text-left">Overview</span>
+                </button>
+                <button onclick="switchTab('calculator')" data-tab="calculator" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition">
+                    <i data-lucide="calculator" class="w-4 h-4 shrink-0"></i>
+                    <span class="flex-1 text-left">Quick Quote</span>
+                    <span id="navCartBadge" class="hidden px-1.5 py-0.5 text-[10px] font-bold bg-amber-400 text-slate-950 rounded-full">0</span>
+                </button>
+                <button onclick="switchTab('pricelist')" data-tab="pricelist" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition">
+                    <i data-lucide="tags" class="w-4 h-4 shrink-0"></i>
+                    <span class="flex-1 text-left">Pricelist</span>
+                </button>
+                <button onclick="switchTab('sizecharts')" data-tab="sizecharts" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition">
+                    <i data-lucide="ruler" class="w-4 h-4 shrink-0"></i>
+                    <span class="flex-1 text-left">Size Charts</span>
+                    <span class="px-1.5 py-0.5 text-[10px] font-semibold bg-slate-800 text-slate-300 rounded-full">25</span>
+                </button>
+                <button onclick="switchTab('leads')" data-tab="leads" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition">
+                    <i data-lucide="users" class="w-4 h-4 shrink-0"></i>
+                    <span class="flex-1 text-left">Leads Tracker</span>
+                    <span id="navLeadsCount" class="px-1.5 py-0.5 text-[10px] font-semibold bg-slate-800 text-slate-300 rounded-full">0</span>
+                </button>
+                <button onclick="switchTab('sales')" data-tab="sales" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition">
+                    <i data-lucide="package-check" class="w-4 h-4 shrink-0"></i>
+                    <span class="flex-1 text-left">Sales & Production</span>
+                    <span id="navSalesCount" class="px-1.5 py-0.5 text-[10px] font-semibold bg-slate-800 text-slate-300 rounded-full">0</span>
+                </button>
+            </nav>
+
+            <!-- Sidebar Footer -->
+            <div class="p-3 border-t border-slate-800 space-y-2">
+                <button onclick="openSettingsModal()" class="w-full flex items-center gap-2.5 px-3.5 py-2 rounded-xl text-xs font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition">
+                    <i data-lucide="database" class="w-4 h-4 text-amber-400"></i>
+                    <span>Backup & Settings</span>
+                </button>
+                <div class="px-3.5 py-2 rounded-xl bg-slate-800/60 text-[11px] text-slate-400 flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
+                    <span>Auto-saved locally</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- MAIN CONTENT WRAPPER -->
+        <div class="flex-1 flex flex-col min-w-0">
+            <!-- TOP BAR -->
+            <header class="sticky top-0 z-30 h-16 bg-white/95 backdrop-blur-md border-b border-slate-200 px-4 sm:px-6 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                    <button onclick="toggleMobileSidebar(true)" class="lg:hidden p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700">
+                        <i data-lucide="menu" class="w-5 h-5"></i>
+                    </button>
+                    <div class="min-w-0">
+                        <h2 id="headerPageTitle" class="text-base sm:text-lg font-extrabold text-slate-900 truncate">Overview</h2>
+                        <p class="text-[11px] text-slate-500 truncate">Apparel & Printing Workspace</p>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <button onclick="switchTab('calculator')" class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-xs transition">
+                        <i data-lucide="plus" class="w-3.5 h-3.5"></i> New Quote
+                    </button>
+                    <button onclick="switchTab('sizecharts')" class="hidden md:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200/80 text-xs font-semibold transition">
+                        <i data-lucide="ruler" class="w-3.5 h-3.5"></i> Size Charts
+                    </button>
+                    <button onclick="openSettingsModal()" class="p-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600 transition" title="Backup & Settings">
+                        <i data-lucide="settings" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </header>
+
+            <!-- PAGE SECTIONS -->
+            <main class="flex-1 p-4 sm:p-6 max-w-[1600px] w-full mx-auto">
+
+                <!-- ============================================================
+                     TAB 1: OVERVIEW
+                     ============================================================ -->
+                <section id="tab-overview" class="tab-section fade-in space-y-6">
+                    <!-- Quick Action Bar -->
+                    <div class="bg-gradient-to-r from-slate-900 via-slate-800 to-emerald-950 rounded-2xl p-5 text-white shadow-sm border border-slate-800">
+                        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                            <div>
+                                <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-300 text-[11px] font-bold mb-2">
+                                    <i data-lucide="sparkles" class="w-3 h-3"></i> Faith Empire • Ain's Workspace
+                                </div>
+                                <h3 class="text-xl font-extrabold tracking-tight">Ready to close orders today, Ain?</h3>
+                                <p class="text-xs sm:text-sm text-slate-300 mt-0.5">Instant Sublimation, DTF & Silkscreen quotes, 25 size charts, and live production tracking.</p>
+                            </div>
+                            <div class="flex flex-wrap gap-2">
+                                <button onclick="switchTab('calculator')" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs sm:text-sm shadow-xs transition">
+                                    <i data-lucide="calculator" class="w-4 h-4"></i> + New Quick Quote
+                                </button>
+                                <button onclick="switchTab('sizecharts')" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-xs sm:text-sm border border-white/15 transition">
+                                    <i data-lucide="ruler" class="w-4 h-4 text-amber-300"></i> Size Charts (CT01–CT26)
+                                </button>
+                                <button onclick="copyFullPricelistSummary()" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-xs sm:text-sm border border-white/15 transition">
+                                    <i data-lucide="copy" class="w-4 h-4 text-emerald-300"></i> Copy Pricelist
+                                </button>
+                                <button onclick="openLeadModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs sm:text-sm transition">
+                                    <i data-lucide="user-plus" class="w-4 h-4"></i> + Add Lead
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Top 4 KPI Cards -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+                        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Sales Revenue</span>
+                                <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center"><i data-lucide="wallet" class="w-4 h-4"></i></div>
+                            </div>
+                            <div id="kpiRev" class="text-2xl font-extrabold text-slate-900">RM 0</div>
+                            <div id="kpiRevSub" class="text-xs text-slate-500 mt-1">Paid & deposits</div>
+                        </div>
+
+                        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Active Leads</span>
+                                <div class="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center"><i data-lucide="users" class="w-4 h-4"></i></div>
+                            </div>
+                            <div id="kpiLeads" class="text-2xl font-extrabold text-slate-900">0</div>
+                            <div id="kpiLeadsSub" class="text-xs text-blue-600 font-medium mt-1">0 total inquiries</div>
+                        </div>
+
+                        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Conversion Rate</span>
+                                <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center"><i data-lucide="target" class="w-4 h-4"></i></div>
+                            </div>
+                            <div id="kpiConv" class="text-2xl font-extrabold text-slate-900">0%</div>
+                            <div id="kpiConvSub" class="text-xs text-slate-500 mt-1">0 won leads</div>
+                        </div>
+
+                        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Active Production</span>
+                                <div class="w-9 h-9 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center"><i data-lucide="shirt" class="w-4 h-4"></i></div>
+                            </div>
+                            <div id="kpiProd" class="text-2xl font-extrabold text-slate-900">0</div>
+                            <div id="kpiProdSub" class="text-xs text-slate-500 mt-1">0 total pcs sold</div>
+                        </div>
+                    </div>
+
+                    <!-- Interactive Charts Row -->
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+                        <div class="lg:col-span-2 bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs">
+                            <div class="flex items-center justify-between mb-4">
+                                <div>
+                                    <h3 class="font-bold text-slate-900">Monthly Revenue Trend (RM)</h3>
+                                    <p class="text-xs text-slate-500">Confirmed Faith Empire orders</p>
+                                </div>
+                            </div>
+                            <div class="relative h-64 w-full"><canvas id="revenueChart"></canvas></div>
+                        </div>
+
+                        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs flex flex-col">
+                            <div class="mb-4">
+                                <h3 class="font-bold text-slate-900">Lead Pipeline Status</h3>
+                                <p class="text-xs text-slate-500">Distribution by current stage</p>
+                            </div>
+                            <div class="relative h-64 w-full flex-1"><canvas id="leadsPieChart"></canvas></div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Reference Cards: Active Production & Recent Leads -->
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs">
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="font-bold text-slate-900 flex items-center gap-2">
+                                    <i data-lucide="factory" class="w-4 h-4 text-emerald-600"></i> Active Orders in Production
+                                </h3>
+                                <button onclick="switchTab('sales')" class="text-xs font-semibold text-emerald-600 hover:text-emerald-700">View All &rarr;</button>
+                            </div>
+                            <div id="overviewActiveProd" class="space-y-2.5"></div>
+                        </div>
+
+                        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs">
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="font-bold text-slate-900 flex items-center gap-2">
+                                    <i data-lucide="sparkles" class="w-4 h-4 text-amber-500"></i> Recent Leads
+                                </h3>
+                                <button onclick="switchTab('leads')" class="text-xs font-semibold text-emerald-600 hover:text-emerald-700">View All &rarr;</button>
+                            </div>
+                            <div id="overviewRecentLeads" class="space-y-2.5"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ============================================================
+                     TAB 2: QUICK QUOTE CALCULATOR (FAITH 2026)
+                     ============================================================ -->
+                <section id="tab-calculator" class="tab-section hidden fade-in space-y-5">
+                    <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+
+                        <!-- LEFT: 4-STEP BUILDER (7 cols) -->
+                        <div class="xl:col-span-7 space-y-5">
+                            <!-- Card 1: Method, Variant, Qty, Add-Ons -->
+                            <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs space-y-5">
+                                <div class="flex items-center justify-between">
+                                    <div>
+                                        <h3 class="font-bold text-slate-900 text-base">Quick Quote Calculator</h3>
+                                        <p class="text-xs text-slate-500">Select method, variant & quantity — exact bulk tier rates apply automatically.</p>
+                                    </div>
+                                    <span id="calcTierBadge" class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/70">Tier</span>
+                                </div>
+
+                                <!-- STEP 1: 3 Visual Method Cards -->
+                                <div>
+                                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Step 1: Printing Method</label>
+                                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                                        <button type="button" onclick="selectCalcMethod('sublimation')" data-method="sublimation" class="method-card text-left p-3.5 rounded-xl border-2 transition">
+                                            <div class="flex items-center justify-between mb-1">
+                                                <span class="font-bold text-sm text-slate-900">Sublimation</span>
+                                                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800">FREE Design</span>
+                                            </div>
+                                            <p class="text-[11px] text-slate-500 leading-snug">Full Colour Jersey • Eyelet 160gsm</p>
+                                        </button>
+
+                                        <button type="button" onclick="selectCalcMethod('dtf')" data-method="dtf" class="method-card text-left p-3.5 rounded-xl border-2 transition">
+                                            <div class="flex items-center justify-between mb-1">
+                                                <span class="font-bold text-sm text-slate-900">DTF Printing</span>
+                                                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">Hybrid</span>
+                                            </div>
+                                            <p class="text-[11px] text-slate-500 leading-snug">Direct to Film • Multi-colour / Photo</p>
+                                        </button>
+
+                                        <button type="button" onclick="selectCalcMethod('silkscreen')" data-method="silkscreen" class="method-card text-left p-3.5 rounded-xl border-2 transition">
+                                            <div class="flex items-center justify-between mb-1">
+                                                <span class="font-bold text-sm text-slate-900">Silkscreen</span>
+                                                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-200 text-slate-700">Max 5 Col</span>
+                                            </div>
+                                            <p class="text-[11px] text-slate-500 leading-snug">Solid Colour • Water-based ink</p>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <!-- STEP 2: Variant Dropdown -->
+                                <div>
+                                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Step 2: Select Variant / Print Spec</label>
+                                    <select id="calcVariantSelect" onchange="updateCalcPreview()" class="w-full px-3.5 py-2.5 text-sm font-semibold bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500"></select>
+                                </div>
+
+                                <!-- STEP 3: Quantity (pcs) -->
+                                <div>
+                                    <div class="flex items-center justify-between mb-1.5">
+                                        <label class="text-xs font-bold uppercase tracking-wider text-slate-500">Step 3: Quantity (Pieces)</label>
+                                        <span id="calcBestBulkBadge" class="hidden px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">Best Bulk Tier Applied</span>
+                                    </div>
+                                    <div class="flex flex-col sm:flex-row gap-2.5">
+                                        <input type="number" id="calcQtyInput" min="1" value="30" oninput="updateCalcPreview()" class="w-full sm:w-32 px-3.5 py-2.5 text-base font-extrabold text-emerald-700 bg-emerald-50/50 border border-emerald-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                        <div class="flex flex-wrap items-center gap-1.5 flex-1">
+                                            <button type="button" onclick="setCalcQty(5)" class="px-3 py-2 rounded-lg bg-slate-100 hover:bg-emerald-100 hover:text-emerald-800 text-xs font-bold text-slate-700 transition">5</button>
+                                            <button type="button" onclick="setCalcQty(10)" class="px-3 py-2 rounded-lg bg-slate-100 hover:bg-emerald-100 hover:text-emerald-800 text-xs font-bold text-slate-700 transition">10</button>
+                                            <button type="button" onclick="setCalcQty(20)" class="px-3 py-2 rounded-lg bg-slate-100 hover:bg-emerald-100 hover:text-emerald-800 text-xs font-bold text-slate-700 transition">20</button>
+                                            <button type="button" onclick="setCalcQty(30)" class="px-3 py-2 rounded-lg bg-slate-100 hover:bg-emerald-100 hover:text-emerald-800 text-xs font-bold text-slate-700 transition">30</button>
+                                            <button type="button" onclick="setCalcQty(50)" class="px-3 py-2 rounded-lg bg-slate-100 hover:bg-emerald-100 hover:text-emerald-800 text-xs font-bold text-slate-700 transition">50</button>
+                                            <button type="button" onclick="setCalcQty(80)" class="px-3 py-2 rounded-lg bg-slate-100 hover:bg-emerald-100 hover:text-emerald-800 text-xs font-bold text-slate-700 transition">80</button>
+                                            <button type="button" onclick="setCalcQty(100)" class="px-3 py-2 rounded-lg bg-slate-100 hover:bg-emerald-100 hover:text-emerald-800 text-xs font-bold text-slate-700 transition">100</button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- STEP 4: Apparel Add-Ons & Specs -->
+                                <div class="pt-3 border-t border-slate-100 space-y-3">
+                                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-500">Step 4: Apparel Specs & Add-Ons (Optional)</label>
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                        <div>
+                                            <label class="block text-xs font-semibold text-slate-600 mb-1">Cutting Reference (CT01–CT26)</label>
+                                            <select id="calcCuttingSelect" onchange="updateCalcPreview()" class="w-full px-3 py-2 text-xs font-medium bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500"></select>
+                                        </div>
+                                        <div>
+                                            <label class="block text-xs font-semibold text-slate-600 mb-1">Plus-Size / Extra Add-On (RM / pc)</label>
+                                            <input type="number" id="calcPlusSizeAddon" min="0" step="1" value="0" oninput="updateCalcPreview()" placeholder="e.g. 5 for 4XL-8XL" class="w-full px-3 py-2 text-xs font-medium bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                        </div>
+                                        <div>
+                                            <label class="block text-xs font-semibold text-slate-600 mb-1">Material Upgrade (M1–M30)</label>
+                                            <select id="calcMaterialSelect" onchange="updateCalcPreview()" class="w-full px-3 py-2 text-xs font-medium bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500"></select>
+                                        </div>
+                                        <div>
+                                            <label class="block text-xs font-semibold text-slate-600 mb-1">Collar Variation (C1–C20)</label>
+                                            <select id="calcCollarSelect" onchange="updateCalcPreview()" class="w-full px-3 py-2 text-xs font-medium bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500"></select>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Live Current Item Bar + Add to Multi-Item Quote -->
+                                <div class="pt-3 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50 p-3.5 rounded-xl">
+                                    <div class="text-xs text-slate-600">
+                                        Unit Rate: <span id="calcLiveUnit" class="font-extrabold text-slate-900 text-sm">RM 0.00/pc</span>
+                                        <span class="mx-2 text-slate-300">|</span>
+                                        Subtotal: <span id="calcLiveLineTotal" class="font-extrabold text-emerald-700 text-sm">RM 0.00</span>
+                                    </div>
+                                    <button type="button" onclick="addItemToQuoteCart()" class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shadow-xs transition">
+                                        <i data-lucide="plus-circle" class="w-4 h-4 text-emerald-400"></i> + Add Item to Quote
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Card 2: Customer Info, Fees & Owner Profit Margin -->
+                            <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs space-y-4">
+                                <h3 class="font-bold text-slate-900 text-sm flex items-center gap-2">
+                                    <i data-lucide="sliders-horizontal" class="w-4 h-4 text-emerald-600"></i>
+                                    Customer Info, Delivery & Discounts
+                                </h3>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-600 mb-1">Customer / Organisation Name</label>
+                                        <input type="text" id="calcCustName" oninput="updateCalcPreview()" placeholder="e.g. SMK Subang Jaya" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-600 mb-1">WhatsApp Number (e.g. 60123456789)</label>
+                                        <input type="text" id="calcCustPhone" oninput="updateCalcPreview()" placeholder="Optional for 1-click wa.me" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                    </div>
+                                </div>
+                                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-600 mb-1">Design Fee (RM)</label>
+                                        <input type="number" id="calcDesignFee" min="0" value="0" oninput="updateCalcPreview()" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-600 mb-1">Postage / Delivery (RM)</label>
+                                        <input type="number" id="calcDeliveryFee" min="0" value="0" oninput="updateCalcPreview()" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-600 mb-1">Discount</label>
+                                        <div class="flex">
+                                            <input type="number" id="calcDiscountVal" min="0" value="0" oninput="updateCalcPreview()" class="w-full px-2.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-l-xl">
+                                            <select id="calcDiscountType" onchange="updateCalcPreview()" class="px-2.5 py-2 text-xs font-bold bg-slate-100 border border-l-0 border-slate-200 rounded-r-xl">
+                                                <option value="flat">RM</option>
+                                                <option value="pct">%</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Owner-Only Profit Margin Estimator -->
+                                <div class="pt-3 border-t border-slate-100">
+                                    <div class="flex flex-wrap items-center justify-between gap-2">
+                                        <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer select-none">
+                                            <input type="checkbox" id="toggleOwnerMargin" onchange="updateCalcPreview()" class="rounded text-emerald-600 focus:ring-emerald-500">
+                                            <span>Show Est. Cost & Profit Margin (Owner Only)</span>
+                                        </label>
+                                        <div id="ownerCostInputWrap" class="hidden flex items-center gap-1.5 text-xs">
+                                            <span class="text-slate-500">Est. Cost %:</span>
+                                            <input type="number" id="ownerCostPct" min="1" max="99" value="55" oninput="updateCalcPreview()" class="w-16 px-2 py-1 border border-amber-300 rounded-lg bg-amber-50 font-bold text-center">
+                                        </div>
+                                    </div>
+                                    <div id="ownerMarginBox" class="hidden mt-3 p-3.5 rounded-xl bg-amber-50 border border-amber-200 grid grid-cols-3 gap-2 text-center">
+                                        <div>
+                                            <div class="text-[11px] text-amber-800 font-medium">Est. Cost</div>
+                                            <div id="marginEstCost" class="text-sm font-extrabold text-slate-900">RM 0</div>
+                                        </div>
+                                        <div>
+                                            <div class="text-[11px] text-amber-800 font-medium">Est. Profit</div>
+                                            <div id="marginEstProfit" class="text-sm font-extrabold text-emerald-700">RM 0</div>
+                                        </div>
+                                        <div>
+                                            <div class="text-[11px] text-amber-800 font-medium">Margin</div>
+                                            <div id="marginEstPct" class="text-sm font-extrabold text-amber-700">0%</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- RIGHT: LIVE OUTPUT & WHATSAPP PREVIEW (5 cols) -->
+                        <div class="xl:col-span-5 sticky top-20 space-y-4">
+                            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                                <!-- Header -->
+                                <div class="bg-slate-900 text-white p-5 flex items-center justify-between">
+                                    <div>
+                                        <span class="text-[10px] uppercase tracking-widest text-amber-400 font-bold">Faith Empire • Quotation</span>
+                                        <div class="flex items-baseline gap-2 mt-1">
+                                            <span id="quoteHeroTotal" class="text-2xl font-extrabold text-white">RM 0.00</span>
+                                            <span id="quoteHeroPieces" class="text-xs text-emerald-300 font-semibold">(0 pcs)</span>
+                                        </div>
+                                    </div>
+                                    <button onclick="clearQuoteCart()" class="text-xs text-slate-300 hover:text-rose-300 font-semibold px-2.5 py-1.5 rounded-lg bg-slate-800 transition">Clear</button>
+                                </div>
+
+                                <div class="p-5 space-y-4">
+                                    <div id="quotePreviewModeNote" class="text-[11px] text-emerald-700 bg-emerald-50 border border-emerald-200/70 px-3 py-1.5 rounded-lg font-medium flex items-center gap-1.5">
+                                        <i data-lucide="zap" class="w-3.5 h-3.5 shrink-0"></i>
+                                        <span>Instant Live Quote — click "+ Add Item" to combine multiple items.</span>
+                                    </div>
+
+                                    <!-- Itemized List -->
+                                    <div id="quoteItemsList" class="divide-y divide-slate-100 max-h-56 overflow-y-auto pr-1 space-y-2"></div>
+
+                                    <!-- Totals Summary -->
+                                    <div id="quoteTotalsSummary" class="pt-3 border-t border-slate-200 space-y-1.5 text-sm"></div>
+
+                                    <!-- WhatsApp Message Preview -->
+                                    <div class="pt-2">
+                                        <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">WhatsApp Message Preview</label>
+                                        <pre id="waMessagePreview" class="bg-emerald-50/60 border border-emerald-200/80 rounded-xl p-3 text-[11px] text-slate-700 whitespace-pre-wrap font-sans max-h-40 overflow-y-auto leading-relaxed"></pre>
+                                    </div>
+
+                                    <!-- Action Buttons -->
+                                    <div class="space-y-2">
+                                        <div class="grid grid-cols-2 gap-2">
+                                            <button onclick="copyWhatsAppQuote()" class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs flex items-center justify-center gap-1.5 transition">
+                                                <i data-lucide="copy" class="w-4 h-4"></i> Copy WhatsApp Text
+                                            </button>
+                                            <button onclick="sendWhatsAppQuote()" class="py-2.5 px-3 rounded-xl bg-green-500 hover:bg-green-600 text-white text-xs font-bold shadow-xs flex items-center justify-center gap-1.5 transition">
+                                                <i data-lucide="send" class="w-4 h-4"></i> Send via WhatsApp
+                                            </button>
+                                        </div>
+                                        <div class="grid grid-cols-2 gap-2">
+                                            <button onclick="saveQuoteAsLead()" class="py-2.5 px-3 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                                                <i data-lucide="user-plus" class="w-4 h-4"></i> Save as Lead
+                                            </button>
+                                            <button onclick="printQuotePDF()" class="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                                                <i data-lucide="printer" class="w-4 h-4"></i> Print / Save PDF
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </section>
+
+                <!-- ============================================================
+                     TAB 3: PRICELIST & CATALOGUE (FAITH 2026)
+                     ============================================================ -->
+                <section id="tab-pricelist" class="tab-section hidden fade-in space-y-5">
+                    <!-- Sub-tabs & Controls -->
+                    <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                        <div class="flex flex-wrap gap-2">
+                            <button onclick="switchPriceSubTab('sublimation')" data-sub="sublimation" class="price-sub-btn px-3.5 py-2 rounded-xl text-xs font-bold transition">Sublimation</button>
+                            <button onclick="switchPriceSubTab('dtf')" data-sub="dtf" class="price-sub-btn px-3.5 py-2 rounded-xl text-xs font-bold transition">DTF Printing</button>
+                            <button onclick="switchPriceSubTab('silkscreen')" data-sub="silkscreen" class="price-sub-btn px-3.5 py-2 rounded-xl text-xs font-bold transition">Silkscreen</button>
+                            <button onclick="switchPriceSubTab('materials')" data-sub="materials" class="price-sub-btn px-3.5 py-2 rounded-xl text-xs font-bold transition">Materials (M1–M30)</button>
+                            <button onclick="switchPriceSubTab('collars')" data-sub="collars" class="price-sub-btn px-3.5 py-2 rounded-xl text-xs font-bold transition">Collars (C1–C20)</button>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2.5">
+                            <label id="editPriceToggleWrap" class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-amber-50 border border-amber-200 text-xs font-bold text-amber-800 cursor-pointer select-none">
+                                <input type="checkbox" id="editPricesToggle" onchange="renderPricelistTab()" class="rounded text-amber-600">
+                                Edit Prices
+                            </label>
+                            <button onclick="copyActivePricelistWhatsApp()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition">
+                                <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy Pricelist for WhatsApp
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Dynamic Pricelist Content -->
+                    <div id="pricelistContentArea" class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs"></div>
+                </section>
+
+                <!-- ============================================================
+                     TAB 4: SIZE CHARTS (WP 2025 — ALL 25 CUTTINGS)
+                     ============================================================ -->
+                <section id="tab-sizecharts" class="tab-section hidden fade-in space-y-4">
+                    <!-- Search & Category Filter Bar -->
+                    <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs space-y-3">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div class="relative flex-1 max-w-md">
+                                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                                <input type="text" id="sizeSearchInput" oninput="renderSizeChartList()" placeholder="Search code (e.g. CT04) or cutting (Muslimah, Boxy, Kids, Pants)..." class="w-full pl-10 pr-4 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            </div>
+                            <div class="text-xs font-semibold text-slate-500">Size Chart Reference • Tolerance: 0.5 – 1 inches</div>
+                        </div>
+                        <div class="flex flex-wrap gap-1.5" id="sizeCatFilterBar">
+                            <button onclick="setSizeCat('All')" data-scat="All" class="scat-btn px-3 py-1.5 rounded-full text-xs font-bold bg-slate-900 text-white">All (25)</button>
+                            <button onclick="setSizeCat('Adult & Casual')" data-scat="Adult & Casual" class="scat-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">Adult & Casual</button>
+                            <button onclick="setSizeCat('Kids')" data-scat="Kids" class="scat-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">Kids</button>
+                            <button onclick="setSizeCat('Muslimah')" data-scat="Muslimah" class="scat-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">Muslimah</button>
+                            <button onclick="setSizeCat('Sports & Raglan')" data-scat="Sports & Raglan" class="scat-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">Sports & Raglan</button>
+                            <button onclick="setSizeCat('Jackets & Outerwear')" data-scat="Jackets & Outerwear" class="scat-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">Jackets & Outerwear</button>
+                            <button onclick="setSizeCat('Pants & Shorts')" data-scat="Pants & Shorts" class="scat-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">Pants & Shorts</button>
+                        </div>
+                    </div>
+
+                    <!-- Master-Detail Layout -->
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+                        <!-- Left: Cutting List (4 cols) -->
+                        <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+                            <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 text-xs font-bold uppercase tracking-wider text-slate-500">
+                                Select Cutting (<span id="sizeListCount">25</span>)
+                            </div>
+                            <div id="sizeChartSidebarList" class="divide-y divide-slate-100 max-h-[540px] overflow-y-auto"></div>
+                        </div>
+
+                        <!-- Right: Size Chart Viewer (8 cols) -->
+                        <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200/80 shadow-xs p-5 space-y-4">
+                            <!-- Viewer Header -->
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+                                <div>
+                                    <div class="flex items-center gap-2">
+                                        <span id="scCodeBadge" class="px-2.5 py-0.5 rounded-lg bg-slate-900 text-amber-400 text-xs font-extrabold">CT01</span>
+                                        <span id="scSleeveBadge" class="px-2 py-0.5 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-bold">SS/LS</span>
+                                    </div>
+                                    <h3 id="scTitle" class="text-lg font-extrabold text-slate-900 mt-1">STANDARD ADULT</h3>
+                                </div>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <!-- Inches / CM Toggle -->
+                                    <div class="inline-flex rounded-xl bg-slate-100 p-1 text-xs font-bold">
+                                        <button onclick="setSizeUnit('in')" id="unitBtnIn" class="px-3 py-1 rounded-lg bg-white text-slate-900 shadow-xs">Inches</button>
+                                        <button onclick="setSizeUnit('cm')" id="unitBtnCm" class="px-3 py-1 rounded-lg text-slate-500">CM</button>
+                                    </div>
+                                    <button onclick="copyActiveSizeChartWhatsApp()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
+                                        <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy WhatsApp
+                                    </button>
+                                    <button onclick="printActiveSizeChart()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+                                        <i data-lucide="printer" class="w-3.5 h-3.5"></i> Print
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Quick Size Finder -->
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-emerald-50/70 border border-emerald-200/80 rounded-xl p-3.5">
+                                <div class="flex items-center gap-2 text-xs text-emerald-900 font-semibold">
+                                    <i data-lucide="search-check" class="w-4 h-4 text-emerald-600 shrink-0"></i>
+                                    <span id="sizeFinderPrompt">Quick Size Finder: Enter customer's Lebar / Dada / Pinggang</span>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <input type="number" step="0.5" id="sizeFinderInput" oninput="renderSizeChartViewer()" placeholder="e.g. 21" class="w-28 px-3 py-1.5 text-sm font-bold bg-white border border-emerald-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                    <span id="sizeFinderUnitLabel" class="text-xs font-bold text-emerald-700">in</span>
+                                    <button onclick="document.getElementById('sizeFinderInput').value=''; renderSizeChartViewer();" class="text-xs text-slate-500 hover:text-slate-700 font-semibold">Reset</button>
+                                </div>
+                            </div>
+
+                            <!-- Size Table -->
+                            <div class="overflow-x-auto rounded-xl border border-slate-200">
+                                <table class="w-full text-left border-collapse text-sm">
+                                    <thead id="scTableHead"></thead>
+                                    <tbody id="scTableBody" class="divide-y divide-slate-100"></tbody>
+                                </table>
+                            </div>
+
+                            <!-- Measurement Guide Legend -->
+                            <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200/70 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-600">
+                                <div><strong>Legend:</strong> A = Labuh (Length) • B = Lebar / Dada / Pinggang (Width/Waist) • C = Sleeve / Stretch • D = Long Sleeve / Bahu / Lebar Bawah</div>
+                                <div class="font-bold text-amber-700 shrink-0">Tolerance: 0.5 – 1 inches</div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ============================================================
+                     TAB 5: LEADS TRACKER
+                     ============================================================ -->
+                <section id="tab-leads" class="tab-section hidden fade-in space-y-5">
+                    <div id="leadsStageStrip" class="grid grid-cols-2 sm:grid-cols-5 gap-3"></div>
+
+                    <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="flex flex-wrap items-center gap-2.5 flex-1">
+                            <input type="text" id="leadSearch" oninput="renderLeadsTab()" placeholder="Search customer, phone, item..." class="w-full sm:w-64 px-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            <select id="leadStatusFilter" onchange="renderLeadsTab()" class="text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-700">
+                                <option value="All">All Statuses</option>
+                                <option value="New">New</option>
+                                <option value="Quoted">Quoted</option>
+                                <option value="Follow-Up">Follow-Up</option>
+                                <option value="Won">Won</option>
+                                <option value="Lost">Lost</option>
+                            </select>
+                        </div>
+                        <button onclick="openLeadModal()" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-xs transition">
+                            <i data-lucide="user-plus" class="w-4 h-4"></i> + Add Lead
+                        </button>
+                    </div>
+
+                    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse text-sm">
+                                <thead>
+                                    <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                                        <th class="py-3.5 px-4">Customer & Phone</th>
+                                        <th class="py-3.5 px-3">Order Inquiry</th>
+                                        <th class="py-3.5 px-2 text-center">Pcs</th>
+                                        <th class="py-3.5 px-3">Est. Value</th>
+                                        <th class="py-3.5 px-3">Status</th>
+                                        <th class="py-3.5 px-4 text-right">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="leadsTableBody" class="divide-y divide-slate-100"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ============================================================
+                     TAB 6: SALES & PRODUCTION LOG
+                     ============================================================ -->
+                <section id="tab-sales" class="tab-section hidden fade-in space-y-5">
+                    <div id="salesSummaryCards" class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4"></div>
+
+                    <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="flex flex-wrap items-center gap-2.5 flex-1">
+                            <input type="text" id="saleSearch" oninput="renderSalesTab()" placeholder="Search customer or order..." class="w-full sm:w-64 px-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            <select id="saleProdFilter" onchange="renderSalesTab()" class="text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-700">
+                                <option value="All">All Production Stages</option>
+                                <option value="Design/Mockup">Design/Mockup</option>
+                                <option value="Printing">Printing</option>
+                                <option value="Sewing">Sewing</option>
+                                <option value="QC & Packing">QC & Packing</option>
+                                <option value="Ready/Shipped">Ready/Shipped</option>
+                            </select>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button onclick="confirmAction('Clear All Orders', 'Start with a blank Sales & Production slate? This removes all current orders.', clearAllSales)" class="px-3 py-2 rounded-xl border border-slate-200 hover:bg-rose-50 hover:text-rose-600 text-slate-600 text-xs font-semibold transition">
+                                Clear Sample Data
+                            </button>
+                            <button onclick="openSaleModal()" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-xs transition">
+                                <i data-lucide="plus" class="w-4 h-4"></i> + Log Order
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse text-sm">
+                                <thead>
+                                    <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                                        <th class="py-3.5 px-4">Date & Customer</th>
+                                        <th class="py-3.5 px-3">Order Details</th>
+                                        <th class="py-3.5 px-2 text-center">Pcs</th>
+                                        <th class="py-3.5 px-3">Total (RM)</th>
+                                        <th class="py-3.5 px-3">Payment</th>
+                                        <th class="py-3.5 px-3">Production Stage</th>
+                                        <th class="py-3.5 px-4 text-right">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="salesTableBody" class="divide-y divide-slate-100"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+            </main>
+        </div>
+    </div>
+
+    <!-- ================= MOBILE BOTTOM NAVIGATION ================= -->
+    <nav class="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-slate-200 grid grid-cols-6 h-16 px-1">
+        <button onclick="switchTab('overview')" data-tab="overview" class="mob-nav-btn flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold">
+            <i data-lucide="layout-dashboard" class="w-4 h-4"></i><span>Home</span>
+        </button>
+        <button onclick="switchTab('calculator')" data-tab="calculator" class="mob-nav-btn flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold">
+            <i data-lucide="calculator" class="w-4 h-4"></i><span>Quote</span>
+        </button>
+        <button onclick="switchTab('pricelist')" data-tab="pricelist" class="mob-nav-btn flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold">
+            <i data-lucide="tags" class="w-4 h-4"></i><span>Prices</span>
+        </button>
+        <button onclick="switchTab('sizecharts')" data-tab="sizecharts" class="mob-nav-btn flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold">
+            <i data-lucide="ruler" class="w-4 h-4"></i><span>Sizes</span>
+        </button>
+        <button onclick="switchTab('leads')" data-tab="leads" class="mob-nav-btn flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold">
+            <i data-lucide="users" class="w-4 h-4"></i><span>Leads</span>
+        </button>
+        <button onclick="switchTab('sales')" data-tab="sales" class="mob-nav-btn flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold">
+            <i data-lucide="package-check" class="w-4 h-4"></i><span>Sales</span>
+        </button>
+    </nav>
+
+    <!-- ================= PRINTABLE AREA ================= -->
+    <div id="printableArea" class="hidden"></div>
+
+    <!-- ================= MODALS ================= -->
+
+    <!-- Lead Modal -->
+    <div id="leadModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-lg overflow-hidden fade-in">
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+                <h3 id="leadModalTitle" class="font-bold text-slate-900 text-lg">Add Lead</h3>
+                <button onclick="closeModal('leadModal')" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form id="leadForm" onsubmit="saveLead(event)" class="p-6 space-y-4 text-sm">
+                <input type="hidden" id="ldId">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Customer / School / Club *</label>
+                        <input type="text" id="ldCustomer" required class="w-full px-3 py-2 border border-slate-200 rounded-xl">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">WhatsApp Number *</label>
+                        <input type="text" id="ldPhone" required placeholder="60123456789" class="w-full px-3 py-2 border border-slate-200 rounded-xl">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Order Inquiry Details *</label>
+                    <input type="text" id="ldDetails" required placeholder="e.g. 45x Sublimation Roundneck SS (M1 Cloudy)" class="w-full px-3 py-2 border border-slate-200 rounded-xl">
+                </div>
+                <div class="grid grid-cols-3 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Pieces *</label>
+                        <input type="number" id="ldPieces" min="1" required class="w-full px-3 py-2 border border-slate-200 rounded-xl">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Est. Value (RM) *</label>
+                        <input type="number" id="ldValue" min="0" step="0.50" required class="w-full px-3 py-2 border border-slate-200 rounded-xl">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Status</label>
+                        <select id="ldStatus" class="w-full px-2.5 py-2 border border-slate-200 rounded-xl">
+                            <option value="New">New</option>
+                            <option value="Quoted">Quoted</option>
+                            <option value="Follow-Up">Follow-Up</option>
+                            <option value="Won">Won</option>
+                            <option value="Lost">Lost</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Date</label>
+                    <input type="date" id="ldDate" required class="w-full px-3 py-2 border border-slate-200 rounded-xl">
+                </div>
+                <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+                    <button type="button" onclick="closeModal('leadModal')" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 font-semibold">Cancel</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold">Save Lead</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Sale Modal -->
+    <div id="saleModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-lg overflow-hidden fade-in">
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+                <h3 id="saleModalTitle" class="font-bold text-slate-900 text-lg">Log Order</h3>
+                <button onclick="closeModal('saleModal')" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form id="saleForm" onsubmit="saveSale(event)" class="p-6 space-y-4 text-sm">
+                <input type="hidden" id="slId">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Customer / Organisation *</label>
+                        <input type="text" id="slCustomer" required class="w-full px-3 py-2 border border-slate-200 rounded-xl">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Order Date *</label>
+                        <input type="date" id="slDate" required class="w-full px-3 py-2 border border-slate-200 rounded-xl">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Order Details *</label>
+                    <input type="text" id="slDetails" required placeholder="e.g. 50x Sublimation Polo SS (C13 Polo V-Neck Pro)" class="w-full px-3 py-2 border border-slate-200 rounded-xl">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Pieces *</label>
+                        <input type="number" id="slPieces" min="1" required class="w-full px-3 py-2 border border-slate-200 rounded-xl">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Total Amount (RM) *</label>
+                        <input type="number" id="slTotal" min="0" step="0.50" required class="w-full px-3 py-2 border border-slate-200 rounded-xl font-bold text-emerald-700">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Payment Status</label>
+                        <select id="slPayment" class="w-full px-3 py-2 border border-slate-200 rounded-xl">
+                            <option value="Unpaid">Unpaid</option>
+                            <option value="Deposit 50%">Deposit 50%</option>
+                            <option value="Paid">Paid</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Production Stage</label>
+                        <select id="slStage" class="w-full px-3 py-2 border border-slate-200 rounded-xl">
+                            <option value="Design/Mockup">Design/Mockup</option>
+                            <option value="Printing">Printing</option>
+                            <option value="Sewing">Sewing</option>
+                            <option value="QC & Packing">QC & Packing</option>
+                            <option value="Ready/Shipped">Ready/Shipped</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+                    <button type="button" onclick="closeModal('saleModal')" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 font-semibold">Cancel</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold">Save Order</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Settings & Backup Modal -->
+    <div id="settingsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden fade-in">
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+                <h3 class="font-bold text-slate-900 text-lg">Backup & Workspace Settings</h3>
+                <button onclick="closeModal('settingsModal')" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <div class="p-6 space-y-4 text-sm">
+                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600">
+                    All your edited prices, leads, and production orders are automatically saved in this browser under <code class="font-bold text-slate-800">faith_empire_ain_workspace_v1</code>.
+                </div>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <button onclick="exportBackupJSON()" class="py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center justify-center gap-1.5">
+                        <i data-lucide="download" class="w-4 h-4 text-emerald-400"></i> Export JSON
+                    </button>
+                    <label class="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer">
+                        <i data-lucide="upload" class="w-4 h-4 text-amber-600"></i> Import JSON
+                        <input type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden">
+                    </label>
+                </div>
+                <div class="pt-3 border-t border-slate-100">
+                    <button onclick="confirmAction('Reset to Default Data', 'Restore all original Faith Empire prices, starter leads, and orders?', resetAllData)" class="w-full py-2.5 rounded-xl border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs font-bold">
+                        Reset to Default Data
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Confirm Modal -->
+    <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-sm p-6 fade-in">
+            <h3 id="confirmTitle" class="font-bold text-slate-900 text-base mb-1.5">Confirm</h3>
+            <p id="confirmMsg" class="text-sm text-slate-600 mb-5"></p>
+            <div class="flex justify-end gap-2">
+                <button onclick="closeModal('confirmModal')" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 text-xs font-semibold">Cancel</button>
+                <button id="confirmBtn" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toastBox" class="fixed bottom-20 lg:bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- ================= JAVASCRIPT ================= -->
+    <script>
+        /* ============================================================
+           1. FAITH EMPIRE 2026 DATA & ALL 25 WP 2025 SIZE CHARTS
+           ============================================================ */
+        const STORAGE_KEY = 'faith_empire_ain_workspace_v1';
+
+        const DEFAULT_PRICELIST = {
+            sublimation: {
+                title: 'SUBLIMATION — Full Colour Jersey Printing',
+                notes: 'Material: Eyelet Lubang 160gsm / Eyelet Licin 160gsm • Custom — FREE DESIGN',
+                variants: ['Polo Short Sleeve', 'Polo Long Sleeve', 'Roundneck Short Sleeve', 'Roundneck Long Sleeve', 'Muslimah'],
+                tiers: [
+                    { label: '1–9 pcs', min: 1, max: 9, prices: [45, 48, 40, 43, 48] },
+                    { label: '10–20 pcs', min: 10, max: 20, prices: [43, 46, 37, 40, 45] },
+                    { label: '21–40 pcs', min: 21, max: 40, prices: [38, 40, 35, 38, 43] },
+                    { label: '41–60 pcs', min: 41, max: 60, prices: [33, 36, 30, 33, 40] },
+                    { label: '61–100 pcs', min: 61, max: 100, prices: [28, 33, 25, 28, 38] }
+                ]
+            },
+            dtf: {
+                title: 'DTF PRINTING — Direct to Film Printing',
+                notes: 'Design yang banyak warna printing dan apa apa sahaja gambar • Menggunakan hybrid printing (bukan sticker).',
+                variants: ['Size A4 (1 Side)', 'Size A4 (2 Side)', 'Size A3 (1 Side)', 'Size A3 (2 Side)', 'Size A4 Front + Size A3 Back'],
+                tiers: [
+                    { label: '1–5 pcs', min: 1, max: 5, prices: [40, 45, 45, 55, 50] },
+                    { label: '6–9 pcs', min: 6, max: 9, prices: [35, 40, 40, 50, 45] },
+                    { label: '10–19 pcs', min: 10, max: 19, prices: [33, 35, 35, 37, 35] },
+                    { label: '20–29 pcs', min: 20, max: 29, prices: [30, 32, 32, 35, 33] },
+                    { label: '30–39 pcs', min: 30, max: 39, prices: [28, 29, 29, 34, 32] },
+                    { label: '40–50 pcs', min: 40, max: 50, prices: [25, 27, 27, 33, 30] }
+                ]
+            },
+            silkscreen: {
+                title: 'SILKSCREEN — Solid Colour Printing',
+                notes: 'Design yang solid warna printing dan maksimum 5 warna sahaja • Menggunakan water based printing dan bukan sticker.',
+                variants: ['1 Color (1 Side)', '1 Color (2 Side)', '2 Color (1 Side)', '3 Color (1 Side)', '2 Color Front + 1 Color Back'],
+                tiers: [
+                    { label: '1–9 pcs', min: 1, max: 9, prices: [25, 28, 28, 30, 30] },
+                    { label: '10–20 pcs', min: 10, max: 20, prices: [20, 23, 23, 26, 26] },
+                    { label: '21–40 pcs', min: 21, max: 40, prices: [18, 21, 21, 24, 24] },
+                    { label: '41–60 pcs', min: 41, max: 60, prices: [17, 20, 20, 23, 23] },
+                    { label: '61–100 pcs', min: 61, max: 100, prices: [16, 19, 19, 22, 22] }
+                ]
+            }
+        };
+
+        const MATERIALS = [
+            { code: 'STD', name: 'Standard Included (Eyelet 160gsm / Standard)', add: 0, tier: 'FREE' },
+            { code: 'M1', name: 'Cloudy 175g', add: 0, tier: 'FREE' },
+            { code: 'M2', name: 'Planet 150g', add: 0, tier: 'FREE' },
+            { code: 'M3', name: 'Wire 150g', add: 0, tier: 'FREE' },
+            { code: 'M4', name: 'Contour 165g', add: 0, tier: 'FREE' },
+            { code: 'M5', name: 'Trigeo 165g', add: 0, tier: 'FREE' },
+            { code: 'M6', name: 'Terrain 180g', add: 0, tier: 'FREE' },
+            { code: 'M7', name: 'Zinc 165g', add: 0, tier: 'FREE' },
+            { code: 'M8', name: 'Pinstripe 165g', add: 0, tier: 'FREE' },
+            { code: 'M9', name: 'Chevron 180g', add: 0, tier: 'FREE' },
+            { code: 'M10', name: 'Fine 165g', add: 3, tier: '+RM 3' },
+            { code: 'M11', name: 'Twill 165g', add: 3, tier: '+RM 3' },
+            { code: 'M12', name: 'Cord 165g', add: 3, tier: '+RM 3' },
+            { code: 'M13', name: 'Pulse 165g', add: 3, tier: '+RM 3' },
+            { code: 'M14', name: 'Quad 165g', add: 3, tier: '+RM 3' },
+            { code: 'M15', name: 'Ember 165g', add: 3, tier: '+RM 3' },
+            { code: 'M16', name: 'Eyelet 160gsm', add: 3, tier: '+RM 3' },
+            { code: 'M17', name: 'Diamond 155gsm', add: 3, tier: '+RM 3' },
+            { code: 'M18', name: 'Mesh 155gsm', add: 3, tier: '+RM 3' },
+            { code: 'M19', name: 'Eyelet Lubang 160gsm', add: 3, tier: '+RM 3' },
+            { code: 'M20', name: 'Mini Eyelet 155gsm', add: 3, tier: '+RM 3' },
+            { code: 'M21', name: 'RJPK 180gsm', add: 3, tier: '+RM 3' },
+            { code: 'M22', name: 'Lycra 280gsm', add: 5, tier: '+RM 5' },
+            { code: 'M23', name: 'Jacquard 170gsm', add: 5, tier: '+RM 5' },
+            { code: 'M24', name: 'Lattice 115gsm', add: 5, tier: '+RM 5' },
+            { code: 'M25', name: 'RJ Stripe 170gsm', add: 5, tier: '+RM 5' },
+            { code: 'M26', name: 'Pindot Stripe 170gsm', add: 5, tier: '+RM 5' },
+            { code: 'M27', name: 'Tricot', add: 5, tier: '+RM 5' },
+            { code: 'M28', name: 'Terry', add: 5, tier: '+RM 5' },
+            { code: 'M29', name: 'Interlock 160gsm', add: 5, tier: '+RM 5' },
+            { code: 'M30', name: 'Crystmesh 165g', add: 5, tier: '+RM 5' }
+        ];
+
+        const COLLARS = [
+            { code: 'STD', name: 'Standard Included Collar', add: 0, tier: 'FREE' },
+            { code: 'C1', name: 'Polo', add: 0, tier: 'FREE' },
+            { code: 'C2', name: 'Roundneck', add: 0, tier: 'FREE' },
+            { code: 'C3', name: 'Roundneck Silang', add: 0, tier: 'FREE' },
+            { code: 'C4', name: 'V-Neck', add: 0, tier: 'FREE' },
+            { code: 'C5', name: 'V-Neck Silang', add: 0, tier: 'FREE' },
+            { code: 'C6', name: 'V-Neck Premium', add: 0, tier: 'FREE' },
+            { code: 'C7', name: 'V-Neck Premium Inner', add: 3, tier: '+RM 3' },
+            { code: 'C8', name: 'V-Neck Silang Inner Dalam', add: 3, tier: '+RM 3' },
+            { code: 'C9', name: 'V-Neck Inner Dalam', add: 3, tier: '+RM 3' },
+            { code: 'C10', name: 'V-Neck Inner Luar', add: 3, tier: '+RM 3' },
+            { code: 'C11', name: 'V-Neck Pro Inner Dalam', add: 3, tier: '+RM 3' },
+            { code: 'C12', name: 'V-Neck Pro Inner Luar', add: 3, tier: '+RM 3' },
+            { code: 'C13', name: 'Polo V-Neck Pro', add: 5, tier: '+RM 5' },
+            { code: 'C14', name: 'V-Neck Pro Insert Inner', add: 5, tier: '+RM 5' },
+            { code: 'C15', name: 'Polo V-Neck Premium', add: 5, tier: '+RM 5' },
+            { code: 'C16', name: 'Polo V-Neck Silang Pro', add: 5, tier: '+RM 5' },
+            { code: 'C17', name: 'Polo V-Neck Silang No Inner', add: 5, tier: '+RM 5' },
+            { code: 'C18', name: 'Polo V-Neck Pro No Inner', add: 5, tier: '+RM 5' },
+            { code: 'C19', name: 'V-Neck Pro Mandarin', add: 5, tier: '+RM 5' },
+            { code: 'C20', name: 'Button / Zip', add: 5, tier: '+RM 5' }
+        ];
+
+        const CT01_ROWS = [
+            ['XS', 25, 18.5, 8.5, 22.5], ['S', 27, 19.5, 8.5, 23], ['M', 28, 20.5, 9, 23.5],
+            ['L', 29, 21.5, 9.5, 24], ['XL', 29.5, 22, 9.5, 24], ['2XL', 30, 23.5, 10, 24.5],
+            ['3XL', 30.5, 24.5, 10.5, 25], ['4XL', 31, 25, 10.5, 25.5], ['5XL', 32, 27, 11, 26],
+            ['6XL', 33, 29, 11, 29], ['7XL', 34, 30.5, 12, 31], ['8XL', 34.5, 31, 12.5, 32]
+        ];
+
+        const SIZE_CHARTS = [
+            { code: 'CT01', name: 'Standard Adult', sleeve: 'SS/LS', cat: 'Adult & Casual', finderCol: 2, cols: ['Size', 'A Labuh', 'B Lebar', 'C SS', 'D LS'], rows: CT01_ROWS },
+            { code: 'CT03', name: 'Standard Kids', sleeve: 'SS/LS', cat: 'Kids', finderCol: 2, cols: ['Size', 'A Labuh', 'B Lebar', 'C SS', 'D LS'], rows: [['22',16,11,4.5,12],['24',17,12,5.5,13],['26',18,13,6,14],['28',19,14,6.5,15],['30',20,15,6.5,16],['32',21,16,7,17],['34',22,17,8,18],['36',23,18,8,19],['38',24,19,8.5,20],['40',25.5,20,8.5,21],['42',26,21,9,22],['44',26.5,22,9,23],['46',27,23,9.5,23]] },
+            { code: 'CT04', name: 'Muslimah Adult', sleeve: 'LS', cat: 'Muslimah', finderCol: 2, cols: ['Size', 'A Labuh', 'B Dada', 'C Lengan', 'D Lebar Bawah'], rows: [['XS',35,18.5,20,23],['S',36,19,21,24],['M',37,20,22,25],['L',37,21,22,26],['XL',37.5,22,22,27],['2XL',38,23,22.5,27.5],['3XL',38,24,23,29],['4XL',38,25,23.5,30],['5XL',39,26,23.5,30],['6XL',39.5,27,24,31],['7XL',40,28,24,33],['8XL',40,29,24,33]] },
+            { code: 'CT05', name: 'Muslimah Kids', sleeve: 'LS', cat: 'Muslimah', finderCol: 2, cols: ['Size', 'A Labuh', 'B Dada', 'C Lengan', 'D Lebar Bawah'], rows: [['24',21,11,17,15],['26',23,12,18,16],['28',24,13,19,17],['30',25,15,20,18],['32',26,16,20,19],['34',27,17,21,20],['36',28,18,22,21],['38',29,19,23,22],['40',30,20,23,25],['42',31,21,23,26],['44',32,23,23,27],['46',33,24,23,28]] },
+            { code: 'CT06', name: 'Raglan Adult', sleeve: 'SS/LS', cat: 'Sports & Raglan', finderCol: 2, cols: ['Size', 'A Labuh', 'B Lebar', 'C SS', 'D LS'], rows: [['XS',26,18,11,27],['S',27,19,12,28],['M',28,20,13,29],['L',29,21,14,31],['XL',30,22,15,32],['2XL',31,23,16,32],['3XL',32,24,16.5,32.5],['4XL',33,25,17,32.5],['5XL',34,26,17,33],['6XL',35,27,18,33],['7XL',36,28,19,34],['8XL',37,29,19,34]] },
+            { code: 'CT07', name: 'Raglan Sambung', sleeve: 'SS', cat: 'Sports & Raglan', finderCol: 2, cols: ['Size', 'A Labuh', 'B Lebar', 'C SS'], rows: [['XS',25,18,13],['S',26,19,14],['M',27,20,14.5],['L',28,21,15.5],['XL',29,22,16.5],['2XL',30,22.5,16.5],['3XL',30,23.5,17],['4XL',30,25.5,18.5],['5XL',30,26.5,20]] },
+            { code: 'CT08', name: 'Standard Curve Adult', sleeve: 'SS/LS', cat: 'Adult & Casual', finderCol: 2, cols: ['Size', 'A Labuh', 'B Lebar', 'C SS', 'D LS'], rows: CT01_ROWS },
+            { code: 'CT09', name: 'Baseball Adult', sleeve: 'SS/LS', cat: 'Sports & Raglan', finderCol: 2, cols: ['Size', 'A Labuh', 'B Lebar', 'C SS', 'D LS'], rows: CT01_ROWS },
+            { code: 'CT10', name: 'Basketball Sleeveless (Ketiak Kecil)', sleeve: 'Sleeveless', cat: 'Sports & Raglan', finderCol: 2, cols: ['Size', 'A Labuh', 'B Lebar'], rows: [['S',28,19],['M',29,20],['L',30,21],['XL',31,22],['2XL',32,23],['3XL',33,24],['4XL',34,25],['5XL',35,26]] },
+            { code: 'CT11', name: 'Basketball Sleeveless (Ketiak Besar)', sleeve: 'Sleeveless', cat: 'Sports & Raglan', finderCol: 2, cols: ['Size', 'A Labuh', 'B Lebar'], rows: [['XS',28,20],['S',29,21],['M',30,22],['L',31,23],['XL',32,24],['2XL',33,25],['3XL',34,26],['4XL',35,27],['5XL',36,28]] },
+            { code: 'CT12', name: 'Hockey Panel', sleeve: 'SS', cat: 'Sports & Raglan', finderCol: 2, cols: ['Size', 'A Labuh', 'B Lebar', 'C SS'], rows: [['XS',28.5,21.5,10],['S',29.5,22.5,10],['M',31,23.5,10.5],['L',32,24.5,11],['XL',32.5,25.5,12.5],['2XL',34.5,27.5,13.5],['3XL',36.5,29,14.5],['4XL',37,31,15.5],['5XL',38.5,33.5,16]] },
+            { code: 'CT13', name: 'Oversize Adult', sleeve: 'SS', cat: 'Adult & Casual', finderCol: 2, cols: ['Size', 'A Labuh', 'B Lebar', 'C SS'], rows: [['XS',27,20,9],['S',27.5,21,9],['M',28.5,22,9.5],['L',29,23,9.5],['XL',29.5,24,10],['2XL',30,25,10],['3XL',32,26,10],['4XL',32,28,11],['5XL',32,28.5,11]] },
+            { code: 'CT14', name: 'Rugby Raglan', sleeve: 'SS', cat: 'Sports & Raglan', finderCol: 2, cols: ['Size', 'A Labuh', 'B Lebar', 'C SS'], rows: [['XS',22,14,11],['S',24,16,12],['M',26,18,13],['L',28,20,14],['XL',30,22,14],['2XL',32,24,14],['3XL',34,26,15]] },
+            { code: 'CT15', name: 'Boxy', sleeve: 'SS', cat: 'Adult & Casual', finderCol: 2, cols: ['Size', 'A Labuh', 'B Lebar', 'C SS', 'D Bahu'], rows: [['S',25,23,9.5,20],['M',25,24,9.5,21],['L',25,26,10,22],['XL',26,26,10,23],['2XL',26.5,26,10,23],['3XL',27,27,11,24]] },
+            { code: 'CT16', name: 'Cycling', sleeve: 'SS', cat: 'Sports & Raglan', finderCol: 3, cols: ['Size', 'A Labuh Depan', 'B Labuh Belakang', 'C Lebar', 'SS'], rows: [['XS',19,25,17,13],['S',20,26,18,13.5],['M',21,27,19,14],['L',22,28,20,14.5],['XL',23,29,21,15],['2XL',24,30,22,15.5],['3XL',25,31,23,16]] },
+            { code: 'CT17', name: 'Singlet', sleeve: 'Sleeveless', cat: 'Sports & Raglan', finderCol: 2, cols: ['Size', 'A Labuh', 'B Dada'], rows: [['XS',26,18],['S',27,19],['M',28,20],['L',29,21],['XL',30,22],['2XL',31,23],['3XL',32,24],['4XL',33,25]] },
+            { code: 'CT18', name: 'Jacket Kids', sleeve: 'LS', cat: 'Jackets & Outerwear', finderCol: 2, cols: ['Size', 'A Labuh', 'B Lebar', 'C LS', 'D Shoulder'], rows: [['24',19,11.5,16,10.5],['26',20.5,11.5,18,11],['28',21,12.5,19.5,12.5],['30',22,14,21,13],['32',23,14.5,21.5,14],['34',24,15.5,23,15],['36',25,16,24.5,15.5],['38',26,17.5,25.5,16],['40',27,18.5,26,17],['42',28,19,26,17.5],['44',29,20.5,26.5,18.5],['46',30,21.5,28,19]] },
+            { code: 'CT19', name: 'Jacket / Sweater / Windbreaker Adult', sleeve: 'LS', cat: 'Jackets & Outerwear', finderCol: 2, cols: ['Size', 'A Labuh', 'B Lebar', 'C LS', 'D Bahu'], rows: [['XS',26,19,23,16],['S',27,20,23.5,17],['M',28,21,23.5,18],['L',29,21.5,24,19],['XL',29.5,24,24.5,20],['2XL',30,25,25.5,21],['3XL',31,25.5,26,21.5],['4XL',32,27,26,23],['5XL',33,28,27,24],['6XL',34,30,30,26],['7XL',35,30,32,26],['8XL',36,33,31,26]] },
+            { code: 'CT20', name: 'Windbreaker Freesize', sleeve: 'LS', cat: 'Jackets & Outerwear', finderCol: 2, cols: ['Size', 'A Labuh', 'B Lebar', 'C LS', 'D Fit'], rows: [['S',23,23,24,'XS - S'],['M',28,28,27,'S - L'],['L',29,29,31,'XL - 5XL']] },
+            { code: 'CT21', name: 'Short Pants Adult', sleeve: 'Pants', cat: 'Pants & Shorts', finderCol: 2, cols: ['Size', 'A Labuh', 'B Pinggang', 'C Pinggang Stretch'], rows: [['XS',16,13,22],['S',16.5,13,22],['M',17,13.5,23],['L',18,13.5,24],['XL',19,14,25],['2XL',20,14.5,26],['3XL',21,15,27],['4XL',22,15.5,27],['5XL',23,16,28],['6XL',24,16.5,29],['7XL',25,17,30],['8XL',26,17,31]] },
+            { code: 'CT22', name: 'Short Pants Kid', sleeve: 'Pants', cat: 'Pants & Shorts', finderCol: 2, cols: ['Size', 'A Labuh', 'B Pinggang', 'C Pinggang Stretch'], rows: [['24',8,8,15],['26',9.5,8.5,16.5],['28',11,9,17],['30',12,10,18],['32',13,10.5,19],['34',14.5,11,19.5],['36',15.5,11.5,20.5],['38',16.5,12,21],['40',17,13,22],['42',18,14,23],['44',19,15,24],['46',19.5,15.5,25]] },
+            { code: 'CT23', name: 'Short Pants Rugby', sleeve: 'Pants', cat: 'Pants & Shorts', finderCol: 2, cols: ['Size', 'A Labuh', 'B Pinggang', 'C Pinggang Stretch'], rows: [['XS',14,13,20],['S',15,14,21],['M',15,15,22],['L',15,15.5,22.5],['XL',16,15.5,23],['2XL',16.5,16,24],['3XL',17,18,25]] },
+            { code: 'CT24', name: 'Short Pants Basketball', sleeve: 'Pants', cat: 'Pants & Shorts', finderCol: 2, cols: ['Size', 'A Labuh', 'B Pinggang'], rows: [['XS',18,14],['S',18.5,14],['M',19,14.5],['L',20,14.5],['XL',21,15],['2XL',22,15.5],['3XL',23,16],['4XL',24,16.5],['5XL',25,17],['6XL',26,17.5],['7XL',27,18],['8XL',28,18]] },
+            { code: 'CT25', name: 'Long Pants Adult', sleeve: 'Pants', cat: 'Pants & Shorts', finderCol: 2, cols: ['Size', 'A Labuh', 'B Pinggang', 'C Pinggang Stretch'], rows: [['XS',35.5,13,18.5],['S',36,13,20],['M',37,13.5,20.5],['L',38,13.5,20.5],['XL',39,14,21.5],['2XL',40,15,22],['3XL',41,15.5,23.5],['4XL',42,16,24],['5XL',43,16,24.5],['6XL',44,17,25],['7XL',45.5,17,26],['8XL',46.6,18,27.5]] },
+            { code: 'CT26', name: 'Long Pants Kids', sleeve: 'Pants', cat: 'Pants & Shorts', finderCol: 2, cols: ['Size', 'A Labuh', 'B Pinggang', 'C Pinggang Stretch'], rows: [['20',20,9.5,12.5],['22',21.5,10,13.5],['24',22,10,14.5],['26',23,10,15],['28',26,10,15],['30',28,11.5,16.5],['32',29,12,17.5],['34',30,13,18.5]] }
+        ];
+
+        const DEFAULT_LEADS = [
+            { id: 'ld1', customer: 'SMK Subang Jaya', phone: '60123456789', details: '45x Sublimation Roundneck SS (CT01, M1 Cloudy)', pieces: 45, value: 1350, status: 'Quoted', date: '2026-12-03' },
+            { id: 'ld2', customer: 'Kelab Badminton Shah Alam', phone: '60198821122', details: '30x Sublimation Polo SS (C13 Polo V-Neck Pro)', pieces: 30, value: 1290, status: 'Follow-Up', date: '2026-12-02' },
+            { id: 'ld3', customer: 'Kopi Haus Cafe', phone: '60174419901', details: '15x DTF Crew Tees (Size A4 Front + Size A3 Back)', pieces: 15, value: 525, status: 'New', date: '2026-12-04' },
+            { id: 'ld4', customer: 'Persatuan Belia Selangor', phone: '60162230098', details: '80x Silkscreen Event Tees (2 Color 1 Side)', pieces: 80, value: 1520, status: 'Won', date: '2026-11-28' }
+        ];
+
+        const DEFAULT_SALES = [
+            { id: 'sl1', date: '2026-09-18', customer: 'UITM Shah Alam Futsal', details: '65x Sublimation Roundneck SS + Short Pants', pieces: 65, total: 2150, paymentStatus: 'Paid', prodStage: 'Ready/Shipped' },
+            { id: 'sl2', date: '2026-10-14', customer: 'Klinik Pergigian Harmoni', details: '35x Sublimation Muslimah (CT04, M10 Fine)', pieces: 35, total: 1610, paymentStatus: 'Paid', prodStage: 'Ready/Shipped' },
+            { id: 'sl3', date: '2026-11-19', customer: 'Persatuan Belia Selangor', details: '80x Silkscreen Event Tees (2 Color 1 Side)', pieces: 80, total: 1520, paymentStatus: 'Deposit 50%', prodStage: 'Printing' },
+            { id: 'sl4', date: '2026-12-02', customer: 'Bangsar Cycling Club', details: '25x Sublimation Cycling Jersey (CT16, M22 Lycra)', pieces: 25, total: 1125, paymentStatus: 'Deposit 50%', prodStage: 'Sewing' }
+        ];
+
+        let state = {
+            pricelist: JSON.parse(JSON.stringify(DEFAULT_PRICELIST)),
+            leads: JSON.parse(JSON.stringify(DEFAULT_LEADS)),
+            sales: JSON.parse(JSON.stringify(DEFAULT_SALES))
+        };
+
+        let activeTab = 'overview';
+        let activeCalcMethod = 'sublimation';
+        let activePriceSubTab = 'sublimation';
+        let activeSizeCat = 'All';
+        let activeSizeCode = 'CT01';
+        let activeSizeUnit = 'in';
+        let quoteCart = [];
+        let revChart = null;
+        let pieChart = null;
+
+        /* ============================================================
+           2. STORAGE & HELPERS
+           ============================================================ */
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    state = {
+                        pricelist: parsed.pricelist || JSON.parse(JSON.stringify(DEFAULT_PRICELIST)),
+                        leads: Array.isArray(parsed.leads) ? parsed.leads : [],
+                        sales: Array.isArray(parsed.sales) ? parsed.sales : []
+                    };
+                } else {
+                    saveState();
+                }
+            } catch (e) {
+                state = {
+                    pricelist: JSON.parse(JSON.stringify(DEFAULT_PRICELIST)),
+                    leads: JSON.parse(JSON.stringify(DEFAULT_LEADS)),
+                    sales: JSON.parse(JSON.stringify(DEFAULT_SALES))
+                };
+            }
+        }
+
+        function saveState() {
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+        }
+
+        function fmtRM(val) {
+            const num = Number(val) || 0;
+            return `RM ${num.toLocaleString('en-MY', { minimumFractionDigits: num % 1 === 0 ? 0 : 2, maximumFractionDigits: 2 })}`;
+        }
+
+        function copyText(text, msg = 'Copied to clipboard!') {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                showToast(msg, 'success');
+            } catch (e) {
+                showToast('Copy failed', 'error');
+            }
+            document.body.removeChild(ta);
+        }
+
+        function showToast(msg, type = 'success') {
+            const box = document.getElementById('toastBox');
+            const el = document.createElement('div');
+            const cls = type === 'error' ? 'bg-rose-600 text-white' : 'bg-slate-900 text-white border-l-4 border-emerald-400';
+            el.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg text-xs sm:text-sm font-semibold fade-in ${cls}`;
+            el.textContent = msg;
+            box.appendChild(el);
+            setTimeout(() => {
+                el.style.opacity = '0';
+                el.style.transition = 'opacity 0.25s';
+                setTimeout(() => el.remove(), 250);
+            }, 2500);
+        }
+
+        function openModal(id) {
+            const el = document.getElementById(id);
+            el.classList.remove('hidden');
+            el.classList.add('flex');
+        }
+
+        function closeModal(id) {
+            const el = document.getElementById(id);
+            el.classList.add('hidden');
+            el.classList.remove('flex');
+        }
+
+        function confirmAction(title, msg, onConfirm) {
+            document.getElementById('confirmTitle').textContent = title;
+            document.getElementById('confirmMsg').textContent = msg;
+            document.getElementById('confirmBtn').onclick = () => {
+                closeModal('confirmModal');
+                onConfirm();
+            };
+            openModal('confirmModal');
+        }
+
+        function toggleMobileSidebar(show) {
+            const sb = document.getElementById('mainSidebar');
+            const bd = document.getElementById('mobileSidebarBackdrop');
+            if (show) {
+                sb.classList.remove('-translate-x-full');
+                bd.classList.remove('hidden');
+            } else {
+                sb.classList.add('-translate-x-full');
+                bd.classList.add('hidden');
+            }
+        }
+
+        /* ============================================================
+           3. NAVIGATION
+           ============================================================ */
+        function switchTab(tab) {
+            activeTab = tab;
+            toggleMobileSidebar(false);
+            document.querySelectorAll('.tab-section').forEach(s => s.classList.add('hidden'));
+            document.getElementById(`tab-${tab}`).classList.remove('hidden');
+
+            const titles = {
+                overview: 'Overview',
+                calculator: 'Quick Quote Calculator',
+                pricelist: 'Pricelist & Catalogue',
+                sizecharts: 'Size Charts',
+                leads: 'Leads Tracker',
+                sales: 'Sales & Production Log'
+            };
+            document.getElementById('headerPageTitle').textContent = titles[tab] || 'Dashboard';
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.className = btn.dataset.tab === tab
+                    ? 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-bold transition bg-emerald-600 text-white shadow-xs'
+                    : 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition text-slate-300 hover:bg-slate-800 hover:text-white';
+            });
+
+            document.querySelectorAll('.mob-nav-btn').forEach(btn => {
+                btn.className = btn.dataset.tab === tab
+                    ? 'mob-nav-btn flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold text-emerald-600'
+                    : 'mob-nav-btn flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium text-slate-500';
+            });
+
+            if (tab === 'overview') renderCharts();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        /* ============================================================
+           4. OVERVIEW TAB & CHARTS
+           ============================================================ */
+        function renderOverviewTab() {
+            const totalRev = state.sales.reduce((s, x) => s + Number(x.total || 0), 0);
+            const paidRev = state.sales.filter(x => x.paymentStatus === 'Paid').reduce((s, x) => s + Number(x.total || 0), 0);
+            const totalPcs = state.sales.reduce((s, x) => s + Number(x.pieces || 0), 0);
+            const activeProd = state.sales.filter(x => x.prodStage !== 'Ready/Shipped');
+
+            const activeLeads = state.leads.filter(l => ['New', 'Quoted', 'Follow-Up'].includes(l.status));
+            const wonLeads = state.leads.filter(l => l.status === 'Won').length;
+            const conv = state.leads.length ? Math.round((wonLeads / state.leads.length) * 100) : 0;
+
+            document.getElementById('kpiRev').textContent = fmtRM(totalRev);
+            document.getElementById('kpiRevSub').textContent = `Fully Paid: ${fmtRM(paidRev)}`;
+            document.getElementById('kpiLeads').textContent = activeLeads.length;
+            document.getElementById('kpiLeadsSub').textContent = `${state.leads.length} total leads tracked`;
+            document.getElementById('kpiConv').textContent = `${conv}%`;
+            document.getElementById('kpiConvSub').textContent = `${wonLeads} won out of ${state.leads.length}`;
+            document.getElementById('kpiProd').textContent = activeProd.length;
+            document.getElementById('kpiProdSub').textContent = `${totalPcs.toLocaleString()} total pcs sold`;
+
+            // Active Production list
+            const prodBox = document.getElementById('overviewActiveProd');
+            if (!activeProd.length) {
+                prodBox.innerHTML = `<p class="text-xs text-slate-400 py-4 text-center">No active orders in production.</p>`;
+            } else {
+                prodBox.innerHTML = activeProd.slice(0, 4).map(o => `
+                    <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-50 border border-slate-100">
+                        <div class="min-w-0">
+                            <div class="font-bold text-slate-900 text-xs sm:text-sm truncate">${o.customer}</div>
+                            <div class="text-[11px] text-slate-500 truncate">${o.details} (${o.pieces} pcs)</div>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-full text-[11px] font-bold shrink-0 ${prodBadge(o.prodStage)}">${o.prodStage}</span>
+                    </div>
+                `).join('');
+            }
+
+            // Recent Leads list
+            const leadsBox = document.getElementById('overviewRecentLeads');
+            if (!state.leads.length) {
+                leadsBox.innerHTML = `<p class="text-xs text-slate-400 py-4 text-center">No leads yet.</p>`;
+            } else {
+                leadsBox.innerHTML = state.leads.slice(0, 4).map(l => `
+                    <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-50 border border-slate-100">
+                        <div class="min-w-0">
+                            <div class="font-bold text-slate-900 text-xs sm:text-sm truncate">${l.customer}</div>
+                            <div class="text-[11px] text-slate-500 truncate">${l.details} • ${fmtRM(l.value)}</div>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-full text-[11px] font-bold shrink-0 ${leadBadge(l.status)}">${l.status}</span>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function renderCharts() {
+            const map = {};
+            state.sales.forEach(s => {
+                const ym = (s.date || '').slice(0, 7);
+                if (ym) map[ym] = (map[ym] || 0) + Number(s.total || 0);
+            });
+            const months = Object.keys(map).sort();
+            const labels = months.map(m => {
+                const [y, mo] = m.split('-');
+                return new Date(y, Number(mo) - 1, 1).toLocaleDateString('en-US', { month: 'short', year: '2-digit' });
+            });
+            const data = months.map(m => map[m]);
+
+            const ctx1 = document.getElementById('revenueChart').getContext('2d');
+            if (revChart) revChart.destroy();
+            revChart = new Chart(ctx1, {
+                type: 'bar',
+                data: {
+                    labels: labels.length ? labels : ['No Data'],
+                    datasets: [{
+                        label: 'Revenue (RM)',
+                        data: data.length ? data : [0],
+                        backgroundColor: '#10b981',
+                        borderRadius: 8,
+                        maxBarThickness: 44
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: { y: { beginAtZero: true, grid: { color: '#f1f5f9' } }, x: { grid: { display: false } } }
+                }
+            });
+
+            const stages = ['New', 'Quoted', 'Follow-Up', 'Won', 'Lost'];
+            const counts = stages.map(st => state.leads.filter(l => l.status === st).length);
+            const ctx2 = document.getElementById('leadsPieChart').getContext('2d');
+            if (pieChart) pieChart.destroy();
+            pieChart = new Chart(ctx2, {
+                type: 'doughnut',
+                data: {
+                    labels: stages,
+                    datasets: [{
+                        data: counts,
+                        backgroundColor: ['#3b82f6', '#f59e0b', '#8b5cf6', '#10b981', '#94a3b8'],
+                        borderWidth: 2,
+                        borderColor: '#ffffff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '64%',
+                    plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 } } } }
+                }
+            });
+        }
+
+        function copyFullPricelistSummary() {
+            const sub = state.pricelist.sublimation;
+            const dtf = state.pricelist.dtf;
+            const silk = state.pricelist.silkscreen;
+            const text = [
+                `*FAITH EMPIRE — PRICELIST SUMMARY*`,
+                `Custom Apparel & Printing\n`,
+                `*1. SUBLIMATION (Full Colour Jersey, FREE Design)*`,
+                `• 1–9 pcs: from RM ${sub.tiers[0].prices[2]}/pc`,
+                `• 21–40 pcs: from RM ${sub.tiers[2].prices[2]}/pc`,
+                `• 61–100 pcs: from RM ${sub.tiers[4].prices[2]}/pc\n`,
+                `*2. DTF PRINTING (Hybrid Multi-Colour)*`,
+                `• 1–5 pcs: from RM ${dtf.tiers[0].prices[0]}/pc`,
+                `• 20–29 pcs: from RM ${dtf.tiers[3].prices[0]}/pc`,
+                `• 40–50 pcs: from RM ${dtf.tiers[5].prices[0]}/pc\n`,
+                `*3. SILKSCREEN (Solid Colour, Water-based)*`,
+                `• 1–9 pcs: from RM ${silk.tiers[0].prices[0]}/pc`,
+                `• 21–40 pcs: from RM ${silk.tiers[2].prices[0]}/pc`,
+                `• 61–100 pcs: from RM ${silk.tiers[4].prices[0]}/pc\n`,
+                `Material Upgrades: M1–M9 FREE | M10–M21 +RM 3 | M22–M30 +RM 5`,
+                `Collar Upgrades: C1–C6 FREE | C7–C12 +RM 3 | C13–C20 +RM 5`
+            ].join('\n');
+            copyText(text, 'Pricelist Summary copied for WhatsApp!');
+        }
+
+        /* ============================================================
+           5. QUICK QUOTE CALCULATOR (FAITH 2026)
+           ============================================================ */
+        function initCalculatorDropdowns() {
+            // Cuttings CT01-CT26
+            const cutSel = document.getElementById('calcCuttingSelect');
+            cutSel.innerHTML = `<option value="">-- Optional Cutting --</option>` +
+                SIZE_CHARTS.map(c => `<option value="${c.code} - ${c.name}">${c.code} - ${c.name} (${c.sleeve})</option>`).join('');
+
+            // Materials M1-M30
+            const matSel = document.getElementById('calcMaterialSelect');
+            matSel.innerHTML = MATERIALS.map(m => `<option value="${m.code}">${m.code === 'STD' ? m.name : `${m.code} ${m.name}`} (${m.tier})</option>`).join('');
+
+            // Collars C1-C20
+            const colSel = document.getElementById('calcCollarSelect');
+            colSel.innerHTML = COLLARS.map(c => `<option value="${c.code}">${c.code === 'STD' ? c.name : `${c.code} ${c.name}`} (${c.tier})</option>`).join('');
+
+            selectCalcMethod(activeCalcMethod);
+        }
+
+        function selectCalcMethod(method) {
+            activeCalcMethod = method;
+            document.querySelectorAll('.method-card').forEach(btn => {
+                if (btn.dataset.method === method) {
+                    btn.className = 'method-card text-left p-3.5 rounded-xl border-2 border-emerald-500 bg-emerald-50/50 shadow-xs transition';
+                } else {
+                    btn.className = 'method-card text-left p-3.5 rounded-xl border-2 border-slate-200 bg-white hover:border-slate-300 transition';
+                }
+            });
+
+            const cfg = state.pricelist[method];
+            const varSel = document.getElementById('calcVariantSelect');
+            varSel.innerHTML = cfg.variants.map((v, idx) => `<option value="${idx}">${v}</option>`).join('');
+            updateCalcPreview();
+        }
+
+        function setCalcQty(num) {
+            document.getElementById('calcQtyInput').value = num;
+            updateCalcPreview();
+        }
+
+        function lookupTier(method, qty) {
+            const tiers = state.pricelist[method].tiers;
+            const q = Math.max(1, parseInt(qty) || 1);
+            for (let i = 0; i < tiers.length; i++) {
+                if (q >= tiers[i].min && q <= tiers[i].max) {
+                    return { tier: tiers[i], isBestBulk: i === tiers.length - 1 };
+                }
+            }
+            return { tier: tiers[tiers.length - 1], isBestBulk: true };
+        }
+
+        function buildCurrentCalcItem() {
+            const cfg = state.pricelist[activeCalcMethod];
+            const varIdx = parseInt(document.getElementById('calcVariantSelect').value) || 0;
+            const variantName = cfg.variants[varIdx] || cfg.variants[0];
+            const qty = Math.max(1, parseInt(document.getElementById('calcQtyInput').value) || 1);
+
+            const { tier, isBestBulk } = lookupTier(activeCalcMethod, qty);
+            const basePrice = Number(tier.prices[varIdx]) || 0;
+
+            const matCode = document.getElementById('calcMaterialSelect').value;
+            const mat = MATERIALS.find(m => m.code === matCode) || MATERIALS[0];
+
+            const colCode = document.getElementById('calcCollarSelect').value;
+            const col = COLLARS.find(c => c.code === colCode) || COLLARS[0];
+
+            const cutting = document.getElementById('calcCuttingSelect').value;
+            const plusAddon = Math.max(0, parseFloat(document.getElementById('calcPlusSizeAddon').value) || 0);
+
+            const unitPrice = basePrice + mat.add + col.add + plusAddon;
+            const lineTotal = unitPrice * qty;
+
+            const methodLabel = activeCalcMethod === 'sublimation' ? 'Sublimation' : (activeCalcMethod === 'dtf' ? 'DTF Printing' : 'Silkscreen');
+
+            return {
+                uid: 'qi_' + Date.now() + Math.random().toString(36).slice(2, 5),
+                methodLabel,
+                variantName,
+                qty,
+                tierLabel: tier.label,
+                isBestBulk,
+                cutting,
+                matText: mat.code === 'STD' ? '' : `${mat.code} ${mat.name}${mat.add > 0 ? ` (+RM ${mat.add})` : ''}`,
+                colText: col.code === 'STD' ? '' : `${col.code} ${col.name}${col.add > 0 ? ` (+RM ${col.add})` : ''}`,
+                plusAddon,
+                unitPrice,
+                lineTotal
+            };
+        }
+
+        function addItemToQuoteCart() {
+            const item = buildCurrentCalcItem();
+            quoteCart.push(item);
+            document.getElementById('calcPlusSizeAddon').value = 0;
+            updateCalcPreview();
+            showToast(`Added ${item.qty}× ${item.methodLabel} (${item.variantName})`);
+        }
+
+        function removeQuoteCartItem(uid) {
+            quoteCart = quoteCart.filter(i => i.uid !== uid);
+            updateCalcPreview();
+        }
+
+        function clearQuoteCart() {
+            quoteCart = [];
+            document.getElementById('calcCustName').value = '';
+            document.getElementById('calcCustPhone').value = '';
+            document.getElementById('calcDesignFee').value = 0;
+            document.getElementById('calcDeliveryFee').value = 0;
+            document.getElementById('calcDiscountVal').value = 0;
+            document.getElementById('calcPlusSizeAddon').value = 0;
+            updateCalcPreview();
+            showToast('Quote cleared');
+        }
+
+        function getQuoteTotals() {
+            const liveItem = buildCurrentCalcItem();
+            const isMulti = quoteCart.length > 0;
+            const items = isMulti ? quoteCart : [liveItem];
+
+            const subtotal = items.reduce((s, i) => s + i.lineTotal, 0);
+            const totalPieces = items.reduce((s, i) => s + i.qty, 0);
+            const designFee = Math.max(0, parseFloat(document.getElementById('calcDesignFee').value) || 0);
+            const deliveryFee = Math.max(0, parseFloat(document.getElementById('calcDeliveryFee').value) || 0);
+            const discVal = Math.max(0, parseFloat(document.getElementById('calcDiscountVal').value) || 0);
+            const discType = document.getElementById('calcDiscountType').value;
+            const discountAmt = discType === 'pct' ? subtotal * (Math.min(100, discVal) / 100) : discVal;
+            const grandTotal = Math.max(0, subtotal - discountAmt + designFee + deliveryFee);
+
+            return {
+                liveItem,
+                isMulti,
+                items,
+                totalPieces,
+                subtotal,
+                designFee,
+                deliveryFee,
+                discountAmt,
+                grandTotal,
+                custName: document.getElementById('calcCustName').value.trim(),
+                custPhone: document.getElementById('calcCustPhone').value.trim()
+            };
+        }
+
+        function updateCalcPreview() {
+            const q = getQuoteTotals();
+
+            document.getElementById('calcTierBadge').textContent = `Tier: ${q.liveItem.tierLabel}`;
+            document.getElementById('calcBestBulkBadge').classList.toggle('hidden', !q.liveItem.isBestBulk);
+            document.getElementById('calcLiveUnit').textContent = `${fmtRM(q.liveItem.unitPrice)}/pc`;
+            document.getElementById('calcLiveLineTotal').textContent = fmtRM(q.liveItem.lineTotal);
+
+            // Cart badge
+            const badge = document.getElementById('navCartBadge');
+            badge.textContent = quoteCart.length;
+            badge.classList.toggle('hidden', quoteCart.length === 0);
+
+            document.getElementById('quoteHeroTotal').textContent = fmtRM(q.grandTotal);
+            document.getElementById('quoteHeroPieces').textContent = `(${q.totalPieces} pcs)`;
+            document.getElementById('quotePreviewModeNote').classList.toggle('hidden', q.isMulti);
+
+            // Render Items
+            document.getElementById('quoteItemsList').innerHTML = q.items.map(it => {
+                const specs = [it.cutting, it.matText, it.colText, it.plusAddon > 0 ? `Extra +RM ${it.plusAddon}/pc` : ''].filter(Boolean).join(' • ');
+                return `
+                    <div class="pt-2.5 first:pt-0 flex items-start justify-between gap-2">
+                        <div class="min-w-0">
+                            <div class="font-bold text-slate-900 text-xs sm:text-sm">${it.qty}× ${it.methodLabel} — ${it.variantName}</div>
+                            ${specs ? `<div class="text-[11px] text-slate-500 mt-0.5">${specs}</div>` : ''}
+                            <div class="text-[11px] text-emerald-700 font-semibold mt-0.5">${fmtRM(it.unitPrice)}/pc (${it.tierLabel})</div>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <span class="font-extrabold text-slate-900 text-sm">${fmtRM(it.lineTotal)}</span>
+                            ${q.isMulti ? `<button onclick="removeQuoteCartItem('${it.uid}')" class="text-slate-400 hover:text-rose-500"><i data-lucide="x-circle" class="w-4 h-4"></i></button>` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // Render Totals
+            let totHtml = `<div class="flex justify-between text-slate-600"><span>Subtotal (${q.totalPieces} pcs)</span><span class="font-bold">${fmtRM(q.subtotal)}</span></div>`;
+            if (q.discountAmt > 0) totHtml += `<div class="flex justify-between text-emerald-600"><span>Discount</span><span>-${fmtRM(q.discountAmt)}</span></div>`;
+            if (q.designFee > 0) totHtml += `<div class="flex justify-between text-slate-600"><span>Design Fee</span><span>${fmtRM(q.designFee)}</span></div>`;
+            if (q.deliveryFee > 0) totHtml += `<div class="flex justify-between text-slate-600"><span>Postage / Delivery</span><span>${fmtRM(q.deliveryFee)}</span></div>`;
+            totHtml += `
+                <div class="flex justify-between text-base font-extrabold text-slate-900 pt-2 border-t border-slate-200">
+                    <span>Grand Total</span>
+                    <span class="text-emerald-700">${fmtRM(q.grandTotal)}</span>
+                </div>
+                <div class="flex justify-between text-xs font-semibold text-slate-600 bg-slate-50 px-3 py-2 rounded-xl">
+                    <span>50% Deposit to Confirm</span>
+                    <span class="text-slate-900">${fmtRM(q.grandTotal * 0.5)}</span>
+                </div>
+            `;
+            document.getElementById('quoteTotalsSummary').innerHTML = totHtml;
+
+            // Owner Profit Margin
+            const showMargin = document.getElementById('toggleOwnerMargin').checked;
+            document.getElementById('ownerMarginBox').classList.toggle('hidden', !showMargin);
+            document.getElementById('ownerCostInputWrap').classList.toggle('hidden', !showMargin);
+            if (showMargin) {
+                const costPct = Math.min(99, Math.max(1, parseFloat(document.getElementById('ownerCostPct').value) || 55));
+                const estCost = q.grandTotal * (costPct / 100);
+                const estProfit = q.grandTotal - estCost;
+                document.getElementById('marginEstCost').textContent = fmtRM(estCost);
+                document.getElementById('marginEstProfit').textContent = fmtRM(estProfit);
+                document.getElementById('marginEstPct').textContent = `${Math.round(100 - costPct)}%`;
+            }
+
+            // WhatsApp Preview
+            document.getElementById('waMessagePreview').textContent = buildWhatsAppQuoteText(q);
+            lucide.createIcons();
+        }
+
+        function buildWhatsAppQuoteText(q = getQuoteTotals()) {
+            let lines = [
+                `*FAITH EMPIRE - QUOTATION*`,
+                `Custom Apparel & Printing`,
+                q.custName ? `Kepada: ${q.custName}` : '',
+                `Tarikh: ${new Date().toISOString().slice(0, 10)}`,
+                `--------------------------------`
+            ].filter(Boolean);
+
+            q.items.forEach((it, idx) => {
+                lines.push(`${idx + 1}. *${it.qty} pcs — ${it.methodLabel} (${it.variantName})*`);
+                if (it.cutting) lines.push(`   Cutting: ${it.cutting}`);
+                if (it.matText) lines.push(`   Material: ${it.matText}`);
+                if (it.colText) lines.push(`   Collar: ${it.colText}`);
+                if (it.plusAddon > 0) lines.push(`   Extra Add-on: +RM ${it.plusAddon}/pc`);
+                lines.push(`   Harga: ${fmtRM(it.unitPrice)}/pc = *${fmtRM(it.lineTotal)}*`);
+            });
+
+            lines.push(`--------------------------------`);
+            if (q.discountAmt > 0) lines.push(`Diskaun: -${fmtRM(q.discountAmt)}`);
+            if (q.designFee > 0) lines.push(`Design Fee: ${fmtRM(q.designFee)}`);
+            if (q.deliveryFee > 0) lines.push(`Postage / Delivery: ${fmtRM(q.deliveryFee)}`);
+            lines.push(`*JUMLAH KESELURUHAN: ${fmtRM(q.grandTotal)}*`);
+            lines.push(`Deposit 50% untuk confirm: ${fmtRM(q.grandTotal * 0.5)}`);
+            lines.push(`\nTerima kasih! Reply mesej ini untuk proceed mockup & order.`);
+            return lines.join('\n');
+        }
+
+        function copyWhatsAppQuote() {
+            copyText(buildWhatsAppQuoteText(), 'WhatsApp Quotation copied!');
+        }
+
+        function sendWhatsAppQuote() {
+            const q = getQuoteTotals();
+            const phone = q.custPhone.replace(/[^0-9]/g, '');
+            const text = encodeURIComponent(buildWhatsAppQuoteText(q));
+            window.open(phone ? `https://wa.me/${phone}?text=${text}` : `https://wa.me/?text=${text}`, '_blank');
+        }
+
+        function saveQuoteAsLead() {
+            const q = getQuoteTotals();
+            const details = q.items.map(i => `${i.qty}x ${i.methodLabel} (${i.variantName})`).join(' + ');
+            state.leads.unshift({
+                id: 'ld_' + Date.now(),
+                customer: q.custName || 'WhatsApp Inquiry',
+                phone: q.custPhone || '-',
+                details,
+                pieces: q.totalPieces,
+                value: Math.round(q.grandTotal * 100) / 100,
+                status: 'Quoted',
+                date: new Date().toISOString().slice(0, 10)
+            });
+            saveState();
+            renderAll();
+            showToast('Saved to Leads Tracker!');
+        }
+
+        function printQuotePDF() {
+            const q = getQuoteTotals();
+            const area = document.getElementById('printableArea');
+            area.innerHTML = `
+                <div style="font-family: Inter, sans-serif; max-width: 760px; margin: 0 auto; color: #0f172a;">
+                    <div style="display:flex; justify-content:space-between; border-bottom:3px solid #0f172a; padding-bottom:14px; margin-bottom:20px;">
+                        <div>
+                            <h1 style="font-size:24px; font-weight:800; margin:0;">FAITH EMPIRE</h1>
+                            <p style="font-size:12px; color:#64748b; margin:3px 0 0;">Official Quotation • Apparel & Printing</p>
+                        </div>
+                        <div style="text-align:right; font-size:12px;">
+                            <div><strong>Date:</strong> ${new Date().toISOString().slice(0, 10)}</div>
+                            ${q.custName ? `<div><strong>Client:</strong> ${q.custName}</div>` : ''}
+                            ${q.custPhone ? `<div><strong>WhatsApp:</strong> ${q.custPhone}</div>` : ''}
+                        </div>
+                    </div>
+                    <table style="width:100%; border-collapse:collapse; font-size:13px; margin-bottom:20px;">
+                        <thead>
+                            <tr style="background:#f1f5f9; text-align:left;">
+                                <th style="padding:10px; border-bottom:1px solid #cbd5e1;">Description</th>
+                                <th style="padding:10px; border-bottom:1px solid #cbd5e1; text-align:center;">Qty</th>
+                                <th style="padding:10px; border-bottom:1px solid #cbd5e1; text-align:right;">Unit Price</th>
+                                <th style="padding:10px; border-bottom:1px solid #cbd5e1; text-align:right;">Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${q.items.map(it => {
+                                const specs = [it.cutting, it.matText, it.colText, it.plusAddon > 0 ? `Extra +RM ${it.plusAddon}/pc` : ''].filter(Boolean).join(' | ');
+                                return `
+                                    <tr>
+                                        <td style="padding:10px; border-bottom:1px solid #e2e8f0;">
+                                            <strong>${it.methodLabel} — ${it.variantName}</strong>
+                                            ${specs ? `<div style="font-size:11px; color:#475569; margin-top:2px;">${specs}</div>` : ''}
+                                        </td>
+                                        <td style="padding:10px; border-bottom:1px solid #e2e8f0; text-align:center;">${it.qty} pcs</td>
+                                        <td style="padding:10px; border-bottom:1px solid #e2e8f0; text-align:right;">${fmtRM(it.unitPrice)}</td>
+                                        <td style="padding:10px; border-bottom:1px solid #e2e8f0; text-align:right; font-weight:700;">${fmtRM(it.lineTotal)}</td>
+                                    </tr>
+                                `;
+                            }).join('')}
+                        </tbody>
+                    </table>
+                    <div style="margin-left:auto; width:280px; font-size:13px;">
+                        <div style="display:flex; justify-content:space-between; padding:4px 0;"><span>Subtotal:</span><span>${fmtRM(q.subtotal)}</span></div>
+                        ${q.discountAmt > 0 ? `<div style="display:flex; justify-content:space-between; padding:4px 0;"><span>Discount:</span><span>-${fmtRM(q.discountAmt)}</span></div>` : ''}
+                        ${q.designFee > 0 ? `<div style="display:flex; justify-content:space-between; padding:4px 0;"><span>Design Fee:</span><span>${fmtRM(q.designFee)}</span></div>` : ''}
+                        ${q.deliveryFee > 0 ? `<div style="display:flex; justify-content:space-between; padding:4px 0;"><span>Postage / Delivery:</span><span>${fmtRM(q.deliveryFee)}</span></div>` : ''}
+                        <div style="display:flex; justify-content:space-between; padding:8px 0; border-top:2px solid #0f172a; font-size:16px; font-weight:800; margin-top:6px;">
+                            <span>Grand Total:</span><span>${fmtRM(q.grandTotal)}</span>
+                        </div>
+                        <div style="display:flex; justify-content:space-between; padding:4px 0; color:#475569; font-size:12px;">
+                            <span>50% Deposit:</span><span>${fmtRM(q.grandTotal * 0.5)}</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+            window.print();
+        }
+
+        /* ============================================================
+           6. PRICELIST & CATALOGUE (FAITH 2026)
+           ============================================================ */
+        function switchPriceSubTab(sub) {
+            activePriceSubTab = sub;
+            document.querySelectorAll('.price-sub-btn').forEach(btn => {
+                btn.className = btn.dataset.sub === sub
+                    ? 'price-sub-btn px-3.5 py-2 rounded-xl text-xs font-bold transition bg-slate-900 text-white shadow-xs'
+                    : 'price-sub-btn px-3.5 py-2 rounded-xl text-xs font-bold transition bg-slate-100 text-slate-600 hover:bg-slate-200';
+            });
+            document.getElementById('editPriceToggleWrap').classList.toggle('hidden', ['materials', 'collars'].includes(sub));
+            renderPricelistTab();
+        }
+
+        function renderPricelistTab() {
+            const box = document.getElementById('pricelistContentArea');
+            const editMode = document.getElementById('editPricesToggle').checked;
+
+            if (['sublimation', 'dtf', 'silkscreen'].includes(activePriceSubTab)) {
+                const cfg = state.pricelist[activePriceSubTab];
+                box.innerHTML = `
+                    <div class="mb-4">
+                        <h3 class="text-base sm:text-lg font-extrabold text-slate-900">${cfg.title}</h3>
+                        <p class="text-xs text-slate-500 mt-1">${cfg.notes}</p>
+                    </div>
+                    <div class="overflow-x-auto rounded-xl border border-slate-200">
+                        <table class="w-full text-left border-collapse text-sm">
+                            <thead>
+                                <tr class="bg-slate-900 text-white text-xs">
+                                    <th class="py-3 px-4 font-bold">Quantity</th>
+                                    ${cfg.variants.map(v => `<th class="py-3 px-3 text-center font-bold">${v}</th>`).join('')}
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100">
+                                ${cfg.tiers.map((t, tIdx) => `
+                                    <tr class="hover:bg-slate-50">
+                                        <td class="py-3 px-4 font-bold text-slate-900 whitespace-nowrap bg-slate-50/70">${t.label}</td>
+                                        ${t.prices.map((p, pIdx) => `
+                                            <td class="py-2.5 px-3 text-center">
+                                                ${editMode
+                                                    ? `<input type="number" step="1" min="0" value="${p}" onchange="updateCataloguePrice('${activePriceSubTab}', ${tIdx}, ${pIdx}, this.value)" class="w-20 px-2 py-1 text-center font-bold text-emerald-700 bg-amber-50 border border-amber-300 rounded-lg focus:outline-none">`
+                                                    : `<span class="font-bold text-slate-800">RM ${p}</span>`
+                                                }
+                                            </td>
+                                        `).join('')}
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                    ${editMode ? `<p class="text-xs text-amber-700 font-semibold mt-3">Edit Mode Active: Changes auto-save and sync live with the Quick Quote Calculator.</p>` : ''}
+                `;
+            } else if (activePriceSubTab === 'materials') {
+                const g1 = MATERIALS.filter(m => m.code !== 'STD' && m.add === 0);
+                const g2 = MATERIALS.filter(m => m.add === 3);
+                const g3 = MATERIALS.filter(m => m.add === 5);
+                box.innerHTML = `
+                    <div class="space-y-6">
+                        ${renderBadgeGroup('Tier 1: M1 – M9 (FREE / Included)', 'bg-emerald-50 border-emerald-200 text-emerald-800', g1)}
+                        ${renderBadgeGroup('Tier 2: M10 – M21 (+RM 3 / pc)', 'bg-amber-50 border-amber-200 text-amber-800', g2)}
+                        ${renderBadgeGroup('Tier 3: M22 – M30 (+RM 5 / pc)', 'bg-purple-50 border-purple-200 text-purple-800', g3)}
+                    </div>
+                `;
+            } else if (activePriceSubTab === 'collars') {
+                const g1 = COLLARS.filter(c => c.code !== 'STD' && c.add === 0);
+                const g2 = COLLARS.filter(c => c.add === 3);
+                const g3 = COLLARS.filter(c => c.add === 5);
+                box.innerHTML = `
+                    <div class="space-y-6">
+                        ${renderBadgeGroup('Tier 1: C1 – C6 (FREE / Included)', 'bg-emerald-50 border-emerald-200 text-emerald-800', g1)}
+                        ${renderBadgeGroup('Tier 2: C7 – C12 (+RM 3 / pc)', 'bg-amber-50 border-amber-200 text-amber-800', g2)}
+                        ${renderBadgeGroup('Tier 3: C13 – C20 (+RM 5 / pc)', 'bg-purple-50 border-purple-200 text-purple-800', g3)}
+                    </div>
+                `;
+            }
+        }
+
+        function renderBadgeGroup(title, badgeCls, list) {
+            return `
+                <div>
+                    <h4 class="font-extrabold text-slate-900 text-sm mb-3">${title}</h4>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2.5">
+                        ${list.map(it => `
+                            <div class="p-3 rounded-xl border ${badgeCls} flex flex-col justify-between">
+                                <div class="flex items-center justify-between mb-1">
+                                    <span class="font-extrabold text-xs">${it.code}</span>
+                                    <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-white/70">${it.tier}</span>
+                                </div>
+                                <div class="text-xs font-semibold text-slate-800">${it.name}</div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function updateCataloguePrice(method, tierIdx, priceIdx, val) {
+            state.pricelist[method].tiers[tierIdx].prices[priceIdx] = Math.max(0, parseFloat(val) || 0);
+            saveState();
+            updateCalcPreview();
+            showToast('Price updated & synced with Calculator');
+        }
+
+        function copyActivePricelistWhatsApp() {
+            if (['sublimation', 'dtf', 'silkscreen'].includes(activePriceSubTab)) {
+                const cfg = state.pricelist[activePriceSubTab];
+                let lines = [`*FAITH EMPIRE — ${cfg.title}*`, cfg.notes, ''];
+                cfg.tiers.forEach(t => {
+                    lines.push(`*${t.label}:*`);
+                    cfg.variants.forEach((v, i) => lines.push(`• ${v}: RM ${t.prices[i]}`));
+                    lines.push('');
+                });
+                copyText(lines.join('\n'), `${activePriceSubTab.toUpperCase()} pricelist copied!`);
+            } else if (activePriceSubTab === 'materials') {
+                const txt = `*FAITH EMPIRE — MATERIAL UPGRADES*\n• M1–M9 (Cloudy, Planet, Wire, Contour, Trigeo, Terrain, Zinc, Pinstripe, Chevron): *FREE*\n• M10–M21 (Fine, Twill, Cord, Pulse, Quad, Ember, Eyelet, Diamond, Mesh, RJPK): *+RM 3/pc*\n• M22–M30 (Lycra, Jacquard, Lattice, RJ Stripe, Pindot, Tricot, Terry, Interlock, Crystmesh): *+RM 5/pc*`;
+                copyText(txt, 'Materials list copied for WhatsApp!');
+            } else {
+                const txt = `*FAITH EMPIRE — COLLAR VARIATIONS*\n• C1–C6 (Polo, Roundneck, V-Neck, V-Neck Premium): *FREE*\n• C7–C12 (V-Neck Inner / Pro Inner): *+RM 3/pc*\n• C13–C20 (Polo V-Neck Pro/Premium, Mandarin, Button/Zip): *+RM 5/pc*`;
+                copyText(txt, 'Collar list copied for WhatsApp!');
+            }
+        }
+
+        /* ============================================================
+           7. SIZE CHARTS (WP 2025 — ALL 25 CUTTINGS)
+           ============================================================ */
+        function setSizeCat(cat) {
+            activeSizeCat = cat;
+            document.querySelectorAll('.scat-btn').forEach(b => {
+                b.className = b.dataset.scat === cat
+                    ? 'scat-btn px-3 py-1.5 rounded-full text-xs font-bold bg-slate-900 text-white'
+                    : 'scat-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200';
+            });
+            renderSizeChartList();
+        }
+
+        function renderSizeChartList() {
+            const q = (document.getElementById('sizeSearchInput').value || '').toLowerCase();
+            const list = SIZE_CHARTS.filter(c => {
+                const mCat = activeSizeCat === 'All' || c.cat === activeSizeCat;
+                const mQ = c.code.toLowerCase().includes(q) || c.name.toLowerCase().includes(q) || c.cat.toLowerCase().includes(q);
+                return mCat && mQ;
+            });
+
+            document.getElementById('sizeListCount').textContent = list.length;
+            const box = document.getElementById('sizeChartSidebarList');
+            if (!list.length) {
+                box.innerHTML = `<div class="p-6 text-center text-xs text-slate-400">No cuttings match your search.</div>`;
+                return;
+            }
+
+            box.innerHTML = list.map(c => {
+                const active = c.code === activeSizeCode;
+                return `
+                    <button onclick="selectSizeChart('${c.code}')" class="w-full text-left px-4 py-3 flex items-center justify-between gap-2 transition ${active ? 'bg-emerald-50 border-l-4 border-emerald-600' : 'hover:bg-slate-50'}">
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-2">
+                                <span class="text-[11px] font-extrabold px-1.5 py-0.5 rounded ${active ? 'bg-slate-900 text-amber-400' : 'bg-slate-100 text-slate-700'}">${c.code}</span>
+                                <span class="text-xs font-bold text-slate-900 truncate">${c.name}</span>
+                            </div>
+                        </div>
+                        <span class="text-[10px] font-semibold text-slate-400 shrink-0">${c.sleeve}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectSizeChart(code) {
+            activeSizeCode = code;
+            renderSizeChartList();
+            renderSizeChartViewer();
+        }
+
+        function setSizeUnit(unit) {
+            activeSizeUnit = unit;
+            document.getElementById('unitBtnIn').className = unit === 'in' ? 'px-3 py-1 rounded-lg bg-white text-slate-900 shadow-xs' : 'px-3 py-1 rounded-lg text-slate-500';
+            document.getElementById('unitBtnCm').className = unit === 'cm' ? 'px-3 py-1 rounded-lg bg-white text-slate-900 shadow-xs' : 'px-3 py-1 rounded-lg text-slate-500';
+            document.getElementById('sizeFinderUnitLabel').textContent = unit;
+            renderSizeChartViewer();
+        }
+
+        function convertMeasure(val) {
+            if (typeof val !== 'number') return val;
+            return activeSizeUnit === 'cm' ? (val * 2.54).toFixed(1) : val;
+        }
+
+        function renderSizeChartViewer() {
+            const c = SIZE_CHARTS.find(x => x.code === activeSizeCode) || SIZE_CHARTS[0];
+            document.getElementById('scCodeBadge').textContent = c.code;
+            document.getElementById('scSleeveBadge').textContent = c.sleeve;
+            document.getElementById('scTitle').textContent = c.name.toUpperCase();
+
+            // Quick Size Finder best-fit calculation
+            const finderVal = parseFloat(document.getElementById('sizeFinderInput').value);
+            let bestRowIdx = -1;
+            if (!isNaN(finderVal) && finderVal > 0) {
+                let minDiff = Infinity;
+                c.rows.forEach((r, idx) => {
+                    const cellVal = r[c.finderCol];
+                    if (typeof cellVal === 'number') {
+                        const converted = activeSizeUnit === 'cm' ? cellVal * 2.54 : cellVal;
+                        const diff = Math.abs(converted - finderVal);
+                        if (diff < minDiff) {
+                            minDiff = diff;
+                            bestRowIdx = idx;
+                        }
+                    }
+                });
+            }
+
+            document.getElementById('scTableHead').innerHTML = `
+                <tr class="bg-slate-900 text-white text-xs">
+                    ${c.cols.map((col, idx) => `<th class="py-3 px-3 ${idx === 0 ? 'text-left pl-4' : 'text-center'} font-bold">${col} ${idx > 0 && col !== 'D Fit' ? `(${activeSizeUnit})` : ''}</th>`).join('')}
+                </tr>
+            `;
+
+            document.getElementById('scTableBody').innerHTML = c.rows.map((r, rIdx) => {
+                const isMatch = rIdx === bestRowIdx;
+                return `
+                    <tr class="${isMatch ? 'bg-emerald-100/90 font-bold' : 'hover:bg-slate-50'}">
+                        ${r.map((val, cIdx) => `
+                            <td class="py-2.5 px-3 ${cIdx === 0 ? 'font-extrabold text-slate-900 pl-4' : 'text-center text-slate-700'}">
+                                ${cIdx === 0 ? val : convertMeasure(val)}
+                                ${isMatch && cIdx === 0 ? ' <span class="ml-1 px-1.5 py-0.5 rounded bg-emerald-600 text-white text-[10px]">Best Fit</span>' : ''}
+                            </td>
+                        `).join('')}
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function copyActiveSizeChartWhatsApp() {
+            const c = SIZE_CHARTS.find(x => x.code === activeSizeCode) || SIZE_CHARTS[0];
+            let lines = [
+                `*FAITH EMPIRE — SIZE CHART (${c.code})*`,
+                `*${c.name.toUpperCase()}* (${c.sleeve})`,
+                `Unit: ${activeSizeUnit === 'cm' ? 'CM' : 'Inches'}`,
+                `--------------------------------`,
+                c.cols.join(' | ')
+            ];
+            c.rows.forEach(r => {
+                lines.push(r.map((v, i) => i === 0 ? `*${v}*` : convertMeasure(v)).join(' | '));
+            });
+            lines.push(`--------------------------------`);
+            lines.push(`_Tolerance: 0.5 - 1 inches_`);
+            copyText(lines.join('\n'), `${c.code} Size Chart copied for WhatsApp!`);
+        }
+
+        function printActiveSizeChart() {
+            const c = SIZE_CHARTS.find(x => x.code === activeSizeCode) || SIZE_CHARTS[0];
+            const area = document.getElementById('printableArea');
+            area.innerHTML = `
+                <div style="font-family: Inter, sans-serif; max-width: 720px; margin: 0 auto; color: #0f172a;">
+                    <h1 style="font-size:22px; font-weight:800; margin:0;">FAITH EMPIRE — SIZE CHART (${c.code})</h1>
+                    <p style="font-size:13px; color:#475569; margin:4px 0 16px;">${c.name.toUpperCase()} (${c.sleeve}) • Unit: ${activeSizeUnit.toUpperCase()}</p>
+                    <table style="width:100%; border-collapse:collapse; font-size:13px;">
+                        <thead>
+                            <tr style="background:#0f172a; color:#fff;">
+                                ${c.cols.map(col => `<th style="padding:10px; border:1px solid #cbd5e1; text-align:center;">${col}</th>`).join('')}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${c.rows.map(r => `
+                                <tr>
+                                    ${r.map((v, i) => `<td style="padding:8px; border:1px solid #e2e8f0; text-align:center; ${i === 0 ? 'font-weight:700; background:#f8fafc;' : ''}">${i === 0 ? v : convertMeasure(v)}</td>`).join('')}
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                    <p style="font-size:12px; color:#64748b; margin-top:16px;"><strong>Notes:</strong> Tolerance between 0.5 – 1 inches.</p>
+                </div>
+            `;
+            window.print();
+        }
+
+        /* ============================================================
+           8. LEADS TRACKER TAB
+           ============================================================ */
+        function renderLeadsTab() {
+            const stages = ['New', 'Quoted', 'Follow-Up', 'Won', 'Lost'];
+            document.getElementById('leadsStageStrip').innerHTML = stages.map(st => {
+                const c = state.leads.filter(l => l.status === st).length;
+                return `<div class="bg-white rounded-xl p-3 border border-slate-200/80 flex items-center justify-between"><span class="text-xs font-semibold text-slate-500">${st}</span><span class="text-base font-extrabold px-2 py-0.5 rounded-lg ${leadBadge(st)}">${c}</span></div>`;
+            }).join('');
+
+            const q = (document.getElementById('leadSearch').value || '').toLowerCase();
+            const stF = document.getElementById('leadStatusFilter').value;
+            const list = state.leads.filter(l => {
+                const mSt = stF === 'All' || l.status === stF;
+                const mQ = l.customer.toLowerCase().includes(q) || (l.phone || '').toLowerCase().includes(q) || l.details.toLowerCase().includes(q);
+                return mSt && mQ;
+            });
+
+            const tbody = document.getElementById('leadsTableBody');
+            if (!list.length) {
+                tbody.innerHTML = `<tr><td colspan="6" class="py-10 text-center text-slate-400">No leads found.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = list.map(l => `
+                <tr class="hover:bg-slate-50/80">
+                    <td class="py-3.5 px-4">
+                        <div class="font-bold text-slate-900">${l.customer}</div>
+                        <div class="text-xs text-slate-500">${l.phone} • ${l.date}</div>
+                    </td>
+                    <td class="py-3.5 px-3 text-slate-700 max-w-xs">${l.details}</td>
+                    <td class="py-3.5 px-2 text-center font-semibold text-slate-700">${l.pieces}</td>
+                    <td class="py-3.5 px-3 font-bold text-slate-900 whitespace-nowrap">${fmtRM(l.value)}</td>
+                    <td class="py-3.5 px-3">
+                        <select onchange="updateLeadStatus('${l.id}', this.value)" class="text-xs font-bold rounded-full px-2.5 py-1 border-0 cursor-pointer ${leadBadge(l.status)}">
+                            ${stages.map(s => `<option value="${s}" ${l.status === s ? 'selected' : ''} class="bg-white text-slate-800">${s}</option>`).join('')}
+                        </select>
+                    </td>
+                    <td class="py-3.5 px-4 text-right whitespace-nowrap">
+                        <div class="inline-flex items-center gap-1.5">
+                            <button onclick="waFollowUpLead('${l.id}')" class="px-2.5 py-1.5 rounded-lg bg-green-50 hover:bg-green-100 text-green-700 text-xs font-bold" title="WhatsApp Follow-up">WA</button>
+                            ${l.status !== 'Won' ? `<button onclick="convertLeadToSale('${l.id}')" class="px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-bold">Convert</button>` : `<span class="text-xs text-emerald-600 font-bold px-2">Won</span>`}
+                            <button onclick="openLeadModal('${l.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                            <button onclick="confirmAction('Delete Lead', 'Remove ${l.customer.replace(/'/g, "\\'")}?', () => deleteLead('${l.id}'))" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        function waFollowUpLead(id) {
+            const l = state.leads.find(x => x.id === id);
+            if (!l) return;
+            const phone = (l.phone || '').replace(/[^0-9]/g, '');
+            const msg = encodeURIComponent(`Hi ${l.customer}, ini Ain dari Faith Empire. Nak follow up mengenai quotation untuk ${l.details} (${fmtRM(l.value)}). Ada sebarang soalan atau nak proceed mockup?`);
+            window.open(phone ? `https://wa.me/${phone}?text=${msg}` : `https://wa.me/?text=${msg}`, '_blank');
+        }
+
+        function updateLeadStatus(id, st) {
+            const l = state.leads.find(x => x.id === id);
+            if (l) { l.status = st; saveState(); renderAll(); showToast(`Lead set to ${st}`); }
+        }
+
+        function convertLeadToSale(id) {
+            const l = state.leads.find(x => x.id === id);
+            if (!l) return;
+            l.status = 'Won';
+            state.sales.unshift({
+                id: 'sl_' + Date.now(),
+                date: new Date().toISOString().slice(0, 10),
+                customer: l.customer,
+                details: l.details,
+                pieces: l.pieces,
+                total: l.value,
+                paymentStatus: 'Deposit 50%',
+                prodStage: 'Design/Mockup'
+            });
+            saveState();
+            renderAll();
+            showToast(`Converted "${l.customer}" to Sales & Production!`);
+        }
+
+        function openLeadModal(id = null) {
+            document.getElementById('leadForm').reset();
+            if (id) {
+                const l = state.leads.find(x => x.id === id);
+                if (!l) return;
+                document.getElementById('leadModalTitle').textContent = 'Edit Lead';
+                document.getElementById('ldId').value = l.id;
+                document.getElementById('ldCustomer').value = l.customer;
+                document.getElementById('ldPhone').value = l.phone;
+                document.getElementById('ldDetails').value = l.details;
+                document.getElementById('ldPieces').value = l.pieces;
+                document.getElementById('ldValue').value = l.value;
+                document.getElementById('ldStatus').value = l.status;
+                document.getElementById('ldDate').value = l.date;
+            } else {
+                document.getElementById('leadModalTitle').textContent = 'Add New Lead';
+                document.getElementById('ldId').value = '';
+                document.getElementById('ldDate').value = new Date().toISOString().slice(0, 10);
+            }
+            openModal('leadModal');
+        }
+
+        function saveLead(e) {
+            e.preventDefault();
+            const id = document.getElementById('ldId').value;
+            const obj = {
+                id: id || 'ld_' + Date.now(),
+                customer: document.getElementById('ldCustomer').value.trim(),
+                phone: document.getElementById('ldPhone').value.trim(),
+                details: document.getElementById('ldDetails').value.trim(),
+                pieces: parseInt(document.getElementById('ldPieces').value) || 1,
+                value: parseFloat(document.getElementById('ldValue').value) || 0,
+                status: document.getElementById('ldStatus').value,
+                date: document.getElementById('ldDate').value
+            };
+            if (id) {
+                const idx = state.leads.findIndex(x => x.id === id);
+                if (idx !== -1) state.leads[idx] = obj;
+            } else {
+                state.leads.unshift(obj);
+            }
+            saveState();
+            closeModal('leadModal');
+            renderAll();
+            showToast(id ? 'Lead updated' : 'Lead added');
+        }
+
+        function deleteLead(id) {
+            state.leads = state.leads.filter(x => x.id !== id);
+            saveState();
+            renderAll();
+            showToast('Lead deleted');
+        }
+
+        /* ============================================================
+           9. SALES & PRODUCTION LOG TAB
+           ============================================================ */
+        function renderSalesTab() {
+            const totalRev = state.sales.reduce((s, x) => s + Number(x.total || 0), 0);
+            const totalPcs = state.sales.reduce((s, x) => s + Number(x.pieces || 0), 0);
+            const activeProd = state.sales.filter(x => x.prodStage !== 'Ready/Shipped').length;
+
+            document.getElementById('salesSummaryCards').innerHTML = `
+                <div class="bg-white rounded-xl p-4 border border-slate-200/80"><div class="text-xs font-semibold text-slate-500">Total Revenue</div><div class="text-xl font-extrabold text-slate-900 mt-1">${fmtRM(totalRev)}</div></div>
+                <div class="bg-white rounded-xl p-4 border border-slate-200/80"><div class="text-xs font-semibold text-slate-500">Total Pieces</div><div class="text-xl font-extrabold text-emerald-700 mt-1">${totalPcs.toLocaleString()} pcs</div></div>
+                <div class="bg-white rounded-xl p-4 border border-slate-200/80"><div class="text-xs font-semibold text-slate-500">In Production</div><div class="text-xl font-extrabold text-amber-600 mt-1">${activeProd} orders</div></div>
+                <div class="bg-white rounded-xl p-4 border border-slate-200/80"><div class="text-xs font-semibold text-slate-500">Total Orders</div><div class="text-xl font-extrabold text-slate-900 mt-1">${state.sales.length}</div></div>
+            `;
+
+            const q = (document.getElementById('saleSearch').value || '').toLowerCase();
+            const prodF = document.getElementById('saleProdFilter').value;
+            const list = state.sales.filter(s => {
+                const mP = prodF === 'All' || s.prodStage === prodF;
+                const mQ = s.customer.toLowerCase().includes(q) || s.details.toLowerCase().includes(q);
+                return mP && mQ;
+            }).sort((a, b) => b.date.localeCompare(a.date));
+
+            const tbody = document.getElementById('salesTableBody');
+            if (!list.length) {
+                tbody.innerHTML = `<tr><td colspan="7" class="py-10 text-center text-slate-400">No orders logged yet.</td></tr>`;
+                return;
+            }
+
+            const payOpts = ['Unpaid', 'Deposit 50%', 'Paid'];
+            const prodOpts = ['Design/Mockup', 'Printing', 'Sewing', 'QC & Packing', 'Ready/Shipped'];
+
+            tbody.innerHTML = list.map(s => `
+                <tr class="hover:bg-slate-50/80">
+                    <td class="py-3.5 px-4">
+                        <div class="font-bold text-slate-900">${s.customer}</div>
+                        <div class="text-xs text-slate-400">${s.date}</div>
+                    </td>
+                    <td class="py-3.5 px-3 text-slate-700 max-w-xs">${s.details}</td>
+                    <td class="py-3.5 px-2 text-center font-semibold text-slate-700">${s.pieces}</td>
+                    <td class="py-3.5 px-3 font-bold text-slate-900 whitespace-nowrap">${fmtRM(s.total)}</td>
+                    <td class="py-3.5 px-3">
+                        <select onchange="updateSaleField('${s.id}', 'paymentStatus', this.value)" class="text-xs font-bold rounded-full px-2.5 py-1 border-0 cursor-pointer ${payBadge(s.paymentStatus)}">
+                            ${payOpts.map(o => `<option value="${o}" ${s.paymentStatus === o ? 'selected' : ''} class="bg-white text-slate-800">${o}</option>`).join('')}
+                        </select>
+                    </td>
+                    <td class="py-3.5 px-3">
+                        <select onchange="updateSaleField('${s.id}', 'prodStage', this.value)" class="text-xs font-bold rounded-full px-2.5 py-1 border-0 cursor-pointer ${prodBadge(s.prodStage)}">
+                            ${prodOpts.map(o => `<option value="${o}" ${s.prodStage === o ? 'selected' : ''} class="bg-white text-slate-800">${o}</option>`).join('')}
+                        </select>
+                    </td>
+                    <td class="py-3.5 px-4 text-right whitespace-nowrap">
+                        <div class="inline-flex items-center gap-1.5">
+                            <button onclick="openSaleModal('${s.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                            <button onclick="confirmAction('Delete Order', 'Remove order for ${s.customer.replace(/'/g, "\\'")}?', () => deleteSale('${s.id}'))" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        function updateSaleField(id, field, val) {
+            const s = state.sales.find(x => x.id === id);
+            if (s) { s[field] = val; saveState(); renderAll(); showToast(`Updated to ${val}`); }
+        }
+
+        function openSaleModal(id = null) {
+            document.getElementById('saleForm').reset();
+            if (id) {
+                const s = state.sales.find(x => x.id === id);
+                if (!s) return;
+                document.getElementById('saleModalTitle').textContent = 'Edit Order';
+                document.getElementById('slId').value = s.id;
+                document.getElementById('slCustomer').value = s.customer;
+                document.getElementById('slDate').value = s.date;
+                document.getElementById('slDetails').value = s.details;
+                document.getElementById('slPieces').value = s.pieces;
+                document.getElementById('slTotal').value = s.total;
+                document.getElementById('slPayment').value = s.paymentStatus;
+                document.getElementById('slStage').value = s.prodStage;
+            } else {
+                document.getElementById('saleModalTitle').textContent = 'Log New Order';
+                document.getElementById('slId').value = '';
+                document.getElementById('slDate').value = new Date().toISOString().slice(0, 10);
+            }
+            openModal('saleModal');
+        }
+
+        function saveSale(e) {
+            e.preventDefault();
+            const id = document.getElementById('slId').value;
+            const obj = {
+                id: id || 'sl_' + Date.now(),
+                date: document.getElementById('slDate').value,
+                customer: document.getElementById('slCustomer').value.trim(),
+                details: document.getElementById('slDetails').value.trim(),
+                pieces: parseInt(document.getElementById('slPieces').value) || 1,
+                total: parseFloat(document.getElementById('slTotal').value) || 0,
+                paymentStatus: document.getElementById('slPayment').value,
+                prodStage: document.getElementById('slStage').value
+            };
+            if (id) {
+                const idx = state.sales.findIndex(x => x.id === id);
+                if (idx !== -1) state.sales[idx] = obj;
+            } else {
+                state.sales.unshift(obj);
+            }
+            saveState();
+            closeModal('saleModal');
+            renderAll();
+            showToast(id ? 'Order updated' : 'Order logged');
+        }
+
+        function deleteSale(id) {
+            state.sales = state.sales.filter(x => x.id !== id);
+            saveState();
+            renderAll();
+            showToast('Order deleted');
+        }
+
+        function clearAllSales() {
+            state.sales = [];
+            saveState();
+            renderAll();
+            showToast('Sales log cleared');
+        }
+
+        /* ============================================================
+           10. BACKUP & SETTINGS
+           ============================================================ */
+        function openSettingsModal() { openModal('settingsModal'); }
+
+        function exportBackupJSON() {
+            const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `faith-empire-ain-backup-${new Date().toISOString().slice(0, 10)}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Backup JSON downloaded');
+        }
+
+        function importBackupJSON(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const r = new FileReader();
+            r.onload = (ev) => {
+                try {
+                    const data = JSON.parse(ev.target.result);
+                    if (data.pricelist && Array.isArray(data.leads) && Array.isArray(data.sales)) {
+                        state = data;
+                        saveState();
+                        closeModal('settingsModal');
+                        renderAll();
+                        showToast('Backup restored successfully!');
+                    } else {
+                        showToast('Invalid backup file', 'error');
+                    }
+                } catch (err) {
+                    showToast('Could not read JSON file', 'error');
+                }
+            };
+            r.readAsText(file);
+            e.target.value = '';
+        }
+
+        function resetAllData() {
+            state = {
+                pricelist: JSON.parse(JSON.stringify(DEFAULT_PRICELIST)),
+                leads: JSON.parse(JSON.stringify(DEFAULT_LEADS)),
+                sales: JSON.parse(JSON.stringify(DEFAULT_SALES))
+            };
+            quoteCart = [];
+            saveState();
+            closeModal('settingsModal');
+            renderAll();
+            showToast('Restored to default data');
+        }
+
+        /* ============================================================
+           11. BADGES & MASTER RENDER
+           ============================================================ */
+        function leadBadge(s) {
+            const m = { 'New': 'bg-blue-50 text-blue-700', 'Quoted': 'bg-amber-50 text-amber-700', 'Follow-Up': 'bg-purple-50 text-purple-700', 'Won': 'bg-emerald-50 text-emerald-700', 'Lost': 'bg-slate-100 text-slate-600' };
+            return m[s] || 'bg-slate-100 text-slate-700';
+        }
+        function payBadge(s) {
+            const m = { 'Paid': 'bg-emerald-50 text-emerald-700', 'Deposit 50%': 'bg-amber-50 text-amber-700', 'Unpaid': 'bg-rose-50 text-rose-700' };
+            return m[s] || 'bg-slate-100 text-slate-700';
+        }
+        function prodBadge(s) {
+            const m = { 'Design/Mockup': 'bg-slate-100 text-slate-700', 'Printing': 'bg-blue-50 text-blue-700', 'Sewing': 'bg-purple-50 text-purple-700', 'QC & Packing': 'bg-amber-50 text-amber-700', 'Ready/Shipped': 'bg-emerald-50 text-emerald-700' };
+            return m[s] || 'bg-slate-100 text-slate-700';
+        }
+
+        function renderAll() {
+            document.getElementById('navLeadsCount').textContent = state.leads.length;
+            document.getElementById('navSalesCount').textContent = state.sales.length;
+            renderOverviewTab();
+            updateCalcPreview();
+            renderPricelistTab();
+            renderSizeChartList();
+            renderSizeChartViewer();
+            renderLeadsTab();
+            renderSalesTab();
+            if (activeTab === 'overview') renderCharts();
+            lucide.createIcons();
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            loadState();
+            initCalculatorDropdowns();
+            switchPriceSubTab('sublimation');
+            renderAll();
+            switchTab('overview');
+        });
+    </script>
+</body>
+</html>
